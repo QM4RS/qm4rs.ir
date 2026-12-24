@@ -14,9 +14,8 @@ Base42 Persian explores a textual representation using 32 Persian alphabet chara
 
 Encoding maps a numerical representation to radix-42 digits using the project's alphabet; decoding reverses the mapping. The alphabet order is part of the encoding format and must be kept consistent.
 
-```text
-Input representation → radix conversion → Persian symbols
-Persian symbols → inverse mapping → original representation
+```architecture
+base42-persian
 ```
 
 ## Trade-offs

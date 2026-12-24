@@ -1,3 +1,4 @@
+import remarkArchitecture from './src/diagrams/architecture.mjs';
 import {defineConfig} from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -8,5 +9,5 @@ export default defineConfig({
   output: 'static',
   integrations: [mdx(), sitemap()],
   vite: {plugins:[tailwindcss()]},
-  markdown:{shikiConfig:{theme:'github-light',wrap:true}},
+  markdown:{remarkPlugins:[remarkArchitecture],shikiConfig:{theme:'github-light',wrap:true}},
 });

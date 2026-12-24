@@ -13,11 +13,8 @@ APK analysis and development exercises involve repetitive calls to external comm
 
 ## Architecture
 
-```text
-Python caller → wrapper API → subprocess boundaries
-                                ├── apktool
-                                ├── apksigner
-                                └── zipalign
+```architecture
+python-apktool
 ```
 
 The wrapper coordinates decompilation and rebuilding, framework resource management, signing and alignment. The external tools perform the actual package transformation; the Python layer presents a reusable programming interface.

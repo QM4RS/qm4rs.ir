@@ -12,11 +12,8 @@ The repository is a fork of the Bale bot library originally developed by Kian Ah
 
 ## Architecture
 
-```text
-Bot application → API wrapper → HTTPS bot API
-                      │
-                      ▼
-               Response objects
+```architecture
+bale-bot
 ```
 
 A typed or structured API wrapper gives application code a stable interface around remote messaging operations. Separating platform transport from product logic makes it easier to isolate request failures and accommodate API changes.

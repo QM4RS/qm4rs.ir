@@ -12,11 +12,8 @@ The tool automates public package lookup and APK download workflows for authoriz
 
 ## Architecture
 
-```text
-Package name / URL → resolver → request profile
-                                   │
-                                   ▼
-                       Response metadata / download
+```architecture
+bazaar-apk-downloader
 ```
 
 Input normalization separates package identification from request handling. The request profile and response parser extract available result information. The output path can produce structured JSON or stream a file, depending on the supported command mode.

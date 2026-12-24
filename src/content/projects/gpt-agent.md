@@ -13,15 +13,8 @@ As software projects grow, sending an entire codebase to an AI model introduces 
 
 ## Architecture
 
-```text
-Local project → file selection → context pack
-                                      │
-                  Revision history ───┤
-                                      ▼
-                           OpenAI Responses API
-                                      │
-                                      ▼
-                          Response / code viewer
+```architecture
+gpt-agent
 ```
 
 The JavaFX desktop interface provides project navigation and selected-file context assembly. The application stores revision context locally when enabled, reintroducing previous changes into later prompts. A Monaco-based viewer presents parsed code blocks and responses for review.

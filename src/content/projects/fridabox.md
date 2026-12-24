@@ -15,20 +15,8 @@ The first end-to-end tests were reported on a real Android 16 device. The projec
 
 ## Architecture
 
-```text
-Original APK
-    │
-    ▼
-Host workspace ── import / metadata / launch mode
-    │
-    ▼
-Private virtual package + runtime (Bcore)
-    │
-    ├── Guest process / class loader
-    │
-    └── Optional Frida Gadget
-            ├── On-device agent
-            └── Desktop analysis controller
+```architecture
+fridabox
 ```
 
 The host owns the workspace and the import lifecycle. The virtualization runtime provides the guest package and process model. Frida integration is separated from clean launches so an analyst can compare observations across modes.

@@ -31,3 +31,25 @@
 .article-icon svg{width:27px;height:27px}
 .article-body .grid-cards .card>.icon-mark{margin-bottom:10px}
 @media(max-width:520px){.article-title-row{gap:10px}.article-icon{width:38px;height:38px}.article-icon svg{width:22px;height:22px}.row-main{gap:9px}.row-icon{width:34px;height:34px}.row-item{gap:8px}.row-item small{max-width:80px}}
+
+/* Build-time architecture illustrations — theme-aware, selectable and scalable. */
+.architecture-figure{container-type:inline-size;margin:1.4rem 0 1.65rem;border:1px solid var(--line);border-radius:13px;background:var(--surface);overflow:hidden}
+.architecture-scroll{overflow-x:auto;overscroll-behavior-inline:contain;padding:14px 9px 8px;scrollbar-width:thin;direction:ltr}
+.architecture-scroll:focus-visible{outline:2px solid var(--link);outline-offset:-3px}
+.architecture-svg{width:100%;min-width:560px;height:auto;max-width:800px;display:block;margin:auto;font-family:'Inter Variable',system-ui,sans-serif}
+.architecture-boundary rect{fill:var(--bg);fill-opacity:.55;stroke:var(--muted);stroke-opacity:.65;stroke-dasharray:5 4}
+.architecture-boundary text,.architecture-note{fill:var(--muted);font-size:11px;font-weight:650;letter-spacing:.55px}
+.architecture-edge{stroke:var(--link);stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.architecture-arrow{fill:var(--link)}
+.architecture-edge-label{font-size:11px;fill:var(--muted)}
+.architecture-node rect{fill:var(--bg);stroke:var(--line);stroke-width:1.4}
+.architecture-core rect,.architecture-db-shape{fill:var(--soft);stroke:var(--link);stroke-width:1.6}
+.architecture-external rect{fill:var(--surface);stroke:var(--muted);stroke-opacity:.65}
+.architecture-optional rect{fill:var(--bg);stroke:var(--link);stroke-dasharray:5 3}
+.architecture-output rect{fill:var(--soft);stroke:var(--line)}
+.architecture-label{font-size:14px;font-weight:650;fill:var(--ink)}
+.architecture-sub{font-size:11px;fill:var(--muted)}
+.architecture-figure figcaption{border-top:1px solid var(--line);padding:11px 15px;color:var(--muted);font-size:.8rem;line-height:1.5;background:var(--bg)}
+.architecture-mobile-hint{display:none;margin-top:5px;font-size:.72rem;color:var(--muted)}
+@container(max-width:578px){.architecture-mobile-hint{display:block}}
+@media print{.architecture-svg{min-width:0}.architecture-figure{break-inside:avoid}.architecture-mobile-hint{display:none}}

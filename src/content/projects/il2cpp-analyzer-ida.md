@@ -13,11 +13,8 @@ Unity IL2CPP native binaries may be difficult to navigate when source-level clas
 
 ## Architecture and data flow
 
-```text
-dump.cs metadata → class/method parser → address mapping
-                                          │
-                                          ▼
-                                IDA names and comments
+```architecture
+il2cpp-analyzer-ida
 ```
 
 The parser extracts class context, method declarations and offset information. The mapping layer associates the recorded method offset with the corresponding location in the loaded binary. IDAPython applies names and argument annotations in the analysis database, preserving a connection between decompiled metadata and native functions.

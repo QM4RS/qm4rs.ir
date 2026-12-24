@@ -31,21 +31,8 @@ These are historical, self-reported metrics from the original publication, not l
 
 ## System architecture
 
-```text
-Bale client                       Mini-app
-    │                                │
-    ▼                                ▼
-Bot API adapter                   HTTP interface
-    │                                │
-    └────────── Application services ┘
-                   │
-       ┌───────────┼───────────┐
-       ▼           ▼           ▼
-   Game logic   User / social  Background work
-       │           │           │
-       └───────────┼───────────┘
-                   ▼
-                MariaDB
+```architecture
+quizland
 ```
 
 The backend is organized around a PHP 8.5 application and MariaDB. The mini-app uses vanilla HTML, CSS and JavaScript. The bot adapter translates messaging-platform events into application actions. Handlers route interaction, services encapsulate business responsibilities and models represent persisted entities; periodic tasks support scheduled and broadcast work. This diagram is a high-level representation from the project structure, not a disclosure of production infrastructure.

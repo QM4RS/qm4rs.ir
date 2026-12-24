@@ -55,3 +55,15 @@ const resume=fs.readFileSync(path.join(root,'resume/index.html'),'utf8');
 for(const icon of ['telecom','aiooo','independent','university','icpc','ravin','analysis','reverse','code','engineering'])assert.ok(resume.includes('data-icon="'+icon+'"'),icon+' missing resume mark');
 assert.ok(fs.existsSync(path.join(root,'icons/aiooo.png')));
 console.log('Verified semantic icons on all project, research, writing and resume entries.');
+for(const section of ['projects','research']){
+ const documents=walk('src/content/'+section).filter(x=>x.endsWith('.md'));
+ for(const doc of documents){
+  const slug=path.basename(doc,'.md');
+  const rendered=fs.readFileSync(path.join(root,section,slug,'index.html'),'utf8');
+  assert.ok(rendered.includes('data-architecture="'+slug+'"'),slug+' missing visual architecture');
+  assert.ok(rendered.includes('id="'+slug+'-diagram-title"'),slug+' missing accessible diagram title');
+  assert.ok(rendered.includes('marker-end="url(#architecture-arrow-'+slug+')"'),slug+' has no directed edges');
+  assert.ok(!rendered.includes('<pre '),slug+' retains a text-only architecture block');
+ }
+}
+console.log('Verified 11 architecture illustrations with accessible labels and directed edges.');

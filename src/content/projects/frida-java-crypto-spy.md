@@ -12,11 +12,8 @@ Static APK inspection can identify the cryptographic API but not always the runt
 
 ## Architecture
 
-```text
-Synthetic test app → Java crypto API → instrumentation
-                                             │
-                                             ▼
-                                    Analyst observations
+```architecture
+frida-java-crypto-spy
 ```
 
 The script observes selected Java cryptographic operations, transformation and mode information, parameter and buffer metadata, and call backtraces. A controlled test can correlate initialization and completion events to explain application behavior.
