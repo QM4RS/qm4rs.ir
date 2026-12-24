@@ -67,3 +67,15 @@ for(const section of ['projects','research']){
  }
 }
 console.log('Verified 11 architecture illustrations with accessible labels and directed edges.');
+const brandedProjects=['fridabox','base42-persian','python-apktool','quizland'];
+for(const slug of brandedProjects){
+ const asset='icons/projects/'+slug+'.webp';
+ assert.ok(fs.existsSync(path.join(root,asset)),slug+' missing original logo asset');
+ for(const file of [path.join(root,'projects/index.html'),path.join(root,'projects',slug,'index.html')]){
+  const page=fs.readFileSync(file,'utf8');
+  assert.ok(page.includes('src="'+base+asset+'"'),file+' missing original '+slug+' logo');
+ }
+}
+const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
+for(const slug of ['fridabox','python-apktool','quizland'])assert.ok(home.includes('src="'+base+'icons/projects/'+slug+'.webp"'),slug+' missing homepage logo');
+console.log('Verified original project logos on cards and detail pages.');

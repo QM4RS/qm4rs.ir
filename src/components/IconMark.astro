@@ -1,5 +1,6 @@
 ---
 import {url} from '../utils/site';
+import {projectLogos} from '../utils/project-logos';
 const {name, class:className='', kind=''}=Astro.props;
 const marks: Record<string,string> = {
  'brand':'M12 2.5 20.5 6v6.2c0 4.8-3.1 7.7-8.5 9.3-5.4-1.6-8.5-4.5-8.5-9.3V6L12 2.5Z M8 12h3l2-4 3 6h-3l-2 3',
@@ -29,8 +30,9 @@ const marks: Record<string,string> = {
  'publication':'M4 3h12l4 4v14H4z M16 3v5h4M8 12h8M8 16h8',
 };
 const path=marks[name]||marks.publication;
+const projectLogo=projectLogos[name];
 ---
-<span class:list={['icon-mark',className,{'icon-logo':name==='aiooo'}]} data-icon={name} aria-hidden="true">
- {name==='aiooo' ? <img src={url('icons/aiooo.png')} alt="" width="34" height="26" loading="lazy"/> :
+<span class:list={['icon-mark',className,{'icon-logo':name==='aiooo','project-logo':!!projectLogo}]} data-icon={name} aria-hidden="true">
+ {projectLogo ? <img src={url(projectLogo.file)} alt="" width="256" height="256" decoding="async"/> : name==='aiooo' ? <img src={url('icons/aiooo.png')} alt="" width="34" height="26" loading="lazy"/> :
  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d={path}/></svg>}
 </span>
