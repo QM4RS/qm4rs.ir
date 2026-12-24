@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryCard from '../components/EntryCard.astro';
+import Experience from '../components/Experience.astro';
+import {published,url} from '../utils/site';
+const projects=(await published('projects')).filter(x=>x.data.featured).slice(0,4);
+const research=await published('research');
+const blog=(await published('blog')).slice(0,4);
+---
+<Base>
+<section class="hero" data-pagefind-body><span class="eyebrow">Android security · Research · Engineering</span><h1>Mahdi Karzari<span style="color:var(--green)">.</span></h1><p class="role">Android Security Engineer<br/> &amp; Mobile Security Researcher</p><p class="lead">I investigate how Android applications and the platform behave at their security boundaries. My work spans <strong>malware analysis, reverse engineering, runtime instrumentation and systems engineering.</strong> I also build tools and products that make complex work more repeatable.</p><div class="button-row"><a class="button primary" href={url('projects/')}>Explore my work ↗</a><a class="button" href={url('resume/')}>View resume</a></div><div class="social"><a href="https://github.com/QM4RS">GitHub ↗</a><a href="https://www.linkedin.com/in/mahdikarzari/">LinkedIn ↗</a><a href={url('contact/')}>Contact ↗</a></div></section>
+<section class="section"><div class="section-title"><h2>Selected projects</h2><a class="more" href={url('projects/')}>All projects →</a></div><div class="grid-cards">{projects.map(entry=><EntryCard entry={entry} section="projects"/>)}</div></section>
+<section class="section"><div class="section-title"><h2>Security research</h2><a class="more" href={url('research/')}>All research →</a></div>{research.map(entry=><EntryCard entry={entry} section="research" compact/>)}</section>
+<section class="section"><div class="section-title"><h2>Experience</h2><a class="more" href={url('resume/')}>Full resume →</a></div><Experience/></section>
+<section class="section"><div class="section-title"><h2>Recent writing</h2><a class="more" href={url('blog/')}>All writing →</a></div>{blog.map(entry=><EntryCard entry={entry} section="blog" compact/>)}</section>
+</Base>

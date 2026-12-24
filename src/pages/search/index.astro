@@ -1,0 +1,5 @@
+---
+import Base from '../../layouts/Base.astro';
+import {url} from '../../utils/site';
+---
+<Base title="Search" noindex><h1 class="page-title">Search</h1><p class="page-intro">Search the full text of projects, research and writing.</p><link rel="stylesheet" href={url('pagefind/pagefind-ui.css')}/><div id="search"></div><script is:inline src={url('pagefind/pagefind-ui.js')}></script><script is:inline>window.addEventListener('DOMContentLoaded',()=>{if(window.PagefindUI)new PagefindUI({element:'#search',showSubResults:true,showImages:false});else document.getElementById('search').textContent='Search is available in the production build.';});</script></Base>

@@ -1,0 +1,14 @@
+---
+import EntryCard from './EntryCard.astro';
+import {published} from '../utils/site';
+const {section}=Astro.props;
+const entries=await published(section);
+const tags=[...new Set(entries.flatMap(e=>e.data.tags.slice(0,1)))].sort();
+---
+<div class="filters"><label for="filter" class="subtle">Filter {section==='blog'?'writing':section}</label><input id="filter" class="filter" placeholder="Search title, topic or language…" type="search"/><div class="filter-options"><button class="button selected" data-tag="">All</button>{tags.map(tag=><button type="button" class="button" data-tag={tag}>{tag}</button>)}</div><p class="filter-status" aria-live="polite">{entries.length} entries</p></div>
+<div class={section==='blog'?'':'grid-cards'}>{entries.map(entry=><div data-entry data-search={[entry.data.title,entry.data.description,...entry.data.tags,entry.data.lang].join(' ').toLowerCase()} data-category={entry.data.tags[0]||''}><EntryCard entry={entry} section={section} compact={section==='blog'}/></div>)}</div>
+<script>
+ const input=document.querySelector<HTMLInputElement>('#filter');const entries=[...document.querySelectorAll<HTMLElement>('[data-entry]')];const status=document.querySelector('.filter-status');let tag='';
+ function update(){let n=0;for(const entry of entries){const visible=(!tag||entry.dataset.category===tag)&&(entry.dataset.search||'').includes(input?.value.trim().toLowerCase()||'');entry.hidden=!visible;if(visible)n++}if(status)status.textContent=n+' '+(n===1?'entry':'entries');}
+ input?.addEventListener('input',update);document.querySelectorAll<HTMLButtonElement>('[data-tag]').forEach(button=>button.addEventListener('click',()=>{tag=button.dataset.tag||'';document.querySelectorAll('[data-tag]').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',String(b===button))});update()}));
+</script>

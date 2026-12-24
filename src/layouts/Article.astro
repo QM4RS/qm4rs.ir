@@ -1,0 +1,18 @@
+---
+import Base from './Base.astro';
+import {url,dateLabel,readTime} from '../utils/site';
+import {render} from 'astro:content';
+const {entry,section}=Astro.props;
+const {data}=entry;
+const {Content,headings}=await render(entry);
+const label=section==='blog'?'Writing':section==='research'?'Research':'Projects';
+const toc=headings.filter(h=>h.depth===2||h.depth===3);
+---
+<Base title={data.title} description={data.description} lang={data.lang}>
+<header class="article-head"><a class="more" href={url(section+'/')}>← {label}</a><h1 class={data.lang==='fa'?'fa':''} dir={data.lang==='fa'?'rtl':'ltr'}>{data.title}</h1><p class={data.lang==='fa'?'fa':''} dir={data.lang==='fa'?'rtl':'ltr'}>{data.description}</p><div class="meta">{[dateLabel(data.date),data.status,data.kind,readTime(entry.body||'')+' min read'].filter(Boolean).join(' · ')}</div><div class="tag-list" style="margin-top:12px">{data.tags.map((tag:string)=><span class="tag">{tag}</span>)}</div>{(data.repository||data.source)&&<div class="button-row">{data.repository&&<a href={data.repository} class="button primary">GitHub repository ↗</a>}{data.source&&<a href={data.source} class="button">Original source ↗</a>}</div>}</header>
+<div class:list={['article-grid',{'no-toc':toc.length<2}]}><article class="article-body" lang={data.lang} dir={data.lang==='fa'?'rtl':'ltr'} data-pagefind-body><Content/></article>{toc.length>=2&&<aside class="toc" aria-label="On this page"><strong>On this page</strong>{toc.map(h=><a href={'#'+h.slug} style={'padding-inline-start:'+(h.depth===3?'9px':'0')}>{h.text}</a>)}</aside>}</div>
+<div class="article-end"><a class="more" href={url(section+'/')}>← Back to {label.toLowerCase()}</a></div>
+</Base>
+<script>
+document.querySelectorAll('article pre').forEach(pre=>{const b=document.createElement('button');b.type='button';b.className='copy-code';b.textContent='Copy';b.setAttribute('aria-label','Copy code');b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.querySelector('code')?.textContent||'');b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}catch{b.textContent='Unavailable'}});pre.before(b)});
+</script>

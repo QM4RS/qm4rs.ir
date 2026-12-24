@@ -1,0 +1,4 @@
+---
+const jobs=[{mark:'TIC',title:'Android Security Engineer — Malware Analysis',org:'Telecommunication Infrastructure Company of Iran',date:'Dec 2025 – Present (resume dated Dec 2026)',detail:'Android APK analysis, reverse engineering, C2 investigation and technical reporting.'},{mark:'AIO',title:'Android Instructor & Team Lead',org:'Ai000 Cybernetic QLab (AIOOO)',date:'One-year engagement',detail:'Java/Kotlin instruction, 19-part Android course and mentorship of a five-member team.'},{mark:'MK',title:'Independent Android Security Researcher',org:'Independent research & open-source development',date:'2021 – Present',detail:'Android internals, runtime instrumentation, framework security and analyst tooling.'}];
+---
+<div class="timeline">{jobs.map(job=><div class="job"><span class="job-mark" aria-hidden="true">{job.mark}</span><div><h3>{job.title}</h3><strong>{job.org}</strong><p class="date">{job.date}</p><p>{job.detail}</p></div></div>)}</div>
