@@ -5,7 +5,8 @@ import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/vazirmatn';
 import {url} from '../utils/site';
 const {title='Mahdi Karzari',description='Android security engineer, malware analyst, and reverse engineer.',lang='en',noindex=false}=Astro.props;
-const canonical=new URL(Astro.url.pathname,Astro.site);
+const pathname=Astro.url.pathname.replace(/\/$/,'')+'/';
+const canonical=new URL(pathname,Astro.site);
 const nav=[['Home',''],['Projects','projects/'],['Research','research/'],['Writing','blog/'],['Resume','resume/']];
 const fullTitle=title==='Mahdi Karzari'?title+' — Android Security Engineer':title+' | Mahdi Karzari';
 ---
@@ -24,7 +25,7 @@ const fullTitle=title==='Mahdi Karzari'?title+' — Android Security Engineer':t
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="shell header-inner">
 <a class="brand" href={url()} aria-label="Mahdi Karzari home"><span class="brand-mark">M<span>.</span></span><span>QM4RS</span></a>
-<nav aria-label="Primary navigation">{nav.map(([label,path])=><a href={url(path)} aria-current={Astro.url.pathname===url(path)||path&&Astro.url.pathname.startsWith(url(path))?'page':undefined}>{label}</a>)}</nav>
+<nav aria-label="Primary navigation">{nav.map(([label,path])=><a href={url(path)} aria-current={pathname===url(path)||path&&pathname.startsWith(url(path))?'page':undefined}>{label}</a>)}</nav>
 <div class="header-tools"><a href={url('search/')} aria-label="Search"><span aria-hidden="true">⌕</span></a><button type="button" class="theme-toggle" aria-label="Toggle color theme" title="Toggle color theme"><span aria-hidden="true">◐</span></button></div>
 </div></header>
 <main id="main" class="shell main"><slot/></main>
