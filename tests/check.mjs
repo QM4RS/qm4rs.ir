@@ -40,3 +40,18 @@ assert.ok(!fs.existsSync(path.join(root,'blog','career-direction','index.html'))
 assert.ok(fs.existsSync(path.join(root,'pagefind/pagefind.js')));
 assert.ok(fs.existsSync(path.join(root,'rss.xml')));
 console.log('Verified '+html.length+' HTML pages, '+posts.length+' Markdown article files, local links, English translation structure, LTR, figures, RSS and search index.');
+for(const [section,slugs] of Object.entries({
+ projects:['fridabox','quizland','il2cpp-analyzer-ida','python-apktool','frida-java-crypto-spy','gpt-agent','bazaar-apk-downloader','base42-persian','bale-bot'],
+ research:['cve-2026-0023','cve-2026-0075'],
+ blog:Object.keys(expectedArticles)
+})){
+ const index=fs.readFileSync(path.join(root,section,'index.html'),'utf8');
+ for(const slug of slugs){
+   assert.ok(index.includes('data-icon="'+slug+'"'),slug+' missing list icon');
+   assert.ok(fs.readFileSync(path.join(root,section,slug,'index.html'),'utf8').includes('data-icon="'+slug+'"'),slug+' missing detail icon');
+ }
+}
+const resume=fs.readFileSync(path.join(root,'resume/index.html'),'utf8');
+for(const icon of ['telecom','aiooo','independent','university','icpc','ravin','analysis','reverse','code','engineering'])assert.ok(resume.includes('data-icon="'+icon+'"'),icon+' missing resume mark');
+assert.ok(fs.existsSync(path.join(root,'icons/aiooo.png')));
+console.log('Verified semantic icons on all project, research, writing and resume entries.');

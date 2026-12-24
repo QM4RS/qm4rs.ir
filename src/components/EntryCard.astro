@@ -1,8 +1,9 @@
 ---
+import IconMark from './IconMark.astro';
 import {url,dateLabel} from '../utils/site';
 const {entry,section,compact=false}=Astro.props;
 const {data,id}=entry;
 const path=url(section+'/'+id+'/');
 ---
-{compact ? <a href={path} class="row-item"><div><h3 class={data.lang==='fa'?'fa':''} dir={data.lang==='fa'?'rtl':'ltr'}>{data.title}</h3><p>{data.tags.slice(0,3).join(' · ')}</p></div><small>{dateLabel(data.date)||data.status||data.kind}</small></a>:
-<a class="card" href={path}><div class="top"><span class="card-icon" aria-hidden="true">{section==='research'?'CVE':data.title==='QuizLand'?'QL':data.title.slice(0,2).toUpperCase()}</span><span class="meta">{data.status||'↗'}</span></div><h3>{data.title}</h3><p>{data.description}</p><div class="tag-list">{data.tags.slice(0,4).map((tag:string)=><span class="tag">{tag}</span>)}</div></a>}
+{compact ? <a href={path} class="row-item"><div class="row-main"><IconMark name={id} class="row-icon"/><div class="row-copy"><h3 class={data.lang==='fa'?'fa':''} dir={data.lang==='fa'?'rtl':'ltr'}>{data.title}</h3><p>{data.tags.slice(0,3).join(' · ')}</p></div></div><small>{dateLabel(data.date)||data.status||data.kind}</small></a>:
+<a class="card" href={path}><div class="top"><IconMark name={id} class="card-icon"/><span class="meta">{data.status||'↗'}</span></div><h3>{data.title}</h3><p>{data.description}</p><div class="tag-list">{data.tags.slice(0,4).map((tag:string)=><span class="tag">{tag}</span>)}</div></a>}

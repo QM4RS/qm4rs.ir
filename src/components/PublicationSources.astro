@@ -1,6 +1,7 @@
 ---
+import IconMark from './IconMark.astro';
 const publications = [
  {title:'Penetration Testing: Hacking, but Legal', type:'Matrix, issue 9 · Persian', source:'https://www.linkedin.com/feed/update/urn:li:activity:7432731785924366336/'}
 ];
 ---
-<div>{publications.map(p=><a href={p.source} class="row-item"><div><h3>{p.title}</h3><p>{p.type}</p></div><small>Original source ↗</small></a>)}</div>
+<div>{publications.map(p=><a href={p.source} class="row-item"><div class="row-main"><IconMark name="publication" class="row-icon"/><div class="row-copy"><h3>{p.title}</h3><p>{p.type}</p></div></div><small>Original source ↗</small></a>)}</div>
