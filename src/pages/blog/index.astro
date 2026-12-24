@@ -6,7 +6,7 @@ import {published} from '../../utils/site';
 const articles=await published('blog');
 ---
 <Base title="Writing" description="Long-form technical articles and research publications by Mahdi Karzari.">
-<h1 class="page-title">Writing</h1><p class="page-intro">Long-form technical articles and research publications in English and Persian.</p>
+<h1 class="page-title">Writing</h1><p class="page-intro">Long-form technical articles and research publications, available in English.</p>
 {articles.length>0&&<CollectionList section="blog"/>}
-<section class="section"><h2>Also published in print</h2><p class="subtle">Original publication link; the standalone Markdown edition is not yet available.</p><PublicationSources/></section>
+<section class="section"><h2>Also published in print</h2><p class="subtle">Original Persian publication; the full English edition is not yet available.</p><PublicationSources/></section>
 </Base>

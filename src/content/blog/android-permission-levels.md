@@ -1,470 +1,445 @@
 ---
-title: "مجوزهای دسترسی در اندروید"
-description: "بررسی جامع پرمیشن‌های اندروید، مدل دسترسی، تاریخچه، شیوه‌های درخواست و کتابخانه‌های مدیریت مجوزها."
+title: "Android Permissions: A Comprehensive Technical Guide"
+description: "A comprehensive examination of Android permissions, the access-control model, its evolution, permission request flows, and permission management libraries."
 date: "2025-05-13"
 tags: ["Android", "Permissions", "Development"]
-lang: "fa"
+lang: "en"
 kind: "Full article"
 source: "https://t.me/aioooir"
 ---
 
-**نویسنده: مهدی کارزاری** · تاریخ نگارش: ۲۳ اردیبهشت ۱۴۰۴ · نسخه اصلی: 34 صفحه.
+**Author: Mahdi Karzari** · Date of writing: May 13, 2025 (23 Ordibehesht 1404) · Original document: 34 pages.
 
-**راهبر تحقیقات:** میلاد کهساری‌الهادی · **نسخه سند:** v1.0.0 · **ناشر:** Ai000 Cybernetics QLab.
+**Research supervisor:** Milad Kahsari-Alhadi · **Document version:** v1.0.0 · **Publisher:** Ai000 Cybernetics QLab.
 
-> این نسخه، تبدیل مقاله منتشرشده به قالب وب است. متن و شکل‌ها از سند مبنا استخراج شده‌اند؛ شماره صفحه و سرصفحه‌های تکراری حذف شده‌اند. برای تطبیق دقیق متن، جدول‌ها و شکل‌ها، به سند اصلی منتشرشده توسط ناشر مراجعه کنید. ارزیابی‌ها و ادعاهای مقاله مربوط به زمان نگارش هستند.
+> This is the English translation of the published article adapted for the web. The text and figures are derived from the source document; repeated page numbers and headers have been omitted. For exact comparison of the text, tables, and figures, consult the original document published by the publisher. The assessments and claims reflect the time of writing, not necessarily current Android API behavior.
 
-![تصویر روی جلد مقاله](../../assets/articles/android-permission-levels/page-01-figure-01.webp)
+![Original article cover illustration](../../assets/articles/android-permission-levels/page-01-figure-01.webp)
 
-## جدول تغییرات سند
+## Document Revision History
 
-در جدول زیر، تغییراتی که هر شخص بر روی این سند اعمال کرده است، با توجه به تاریخ و عناوینی که اضافه، حذف یا اصلاح شده‌اند، به تفکیک آورده شده است.
+The table below lists the changes made to this document by each contributor, organized by date and identifying the material added, removed, or revised.
 
-| تاریخ | نسخه | نویسنده | توضیح |
+| Date | Version | Contributor | Description |
 | --- | --- | --- | --- |
-| ۲۰ اردیبهشت ۱۴۰۴ | V0.1 | مهدی کارزاری | در تاریخ ۲۰ اردیبهشت ۱۴۰۴ مطالب این سند توسط مهدی کارزاری تألیف شد. |
-| ۲۳ اردیبهشت ۱۴۰۴ | V1.0 | آرش کامجو | در تاریخ ۲۳ اردیبهشت ۱۴۰۴ مطالب نوشته‌شده این توسط آرش کامجو بازبینی و بازنویسی شد. این بازبینی شامل حذف و اضافه شدن مطالب و تغییر سبک نگارش سند است. |
+| May 10, 2025 (20 Ordibehesht 1404) | V0.1 | Mahdi Karzari | The contents of this document were authored by Mahdi Karzari on 20 Ordibehesht 1404. |
+| May 13, 2025 (23 Ordibehesht 1404) | V1.0 | Arash Kamjoo | The material was reviewed and rewritten by Arash Kamjoo on 23 Ordibehesht 1404. This revision involved adding and removing material and changing the document's writing style. |
 
-*جدول ۱: به‌روزرسانی و تغییرات سند*
+*Table 1. Document updates and revision history.*
 
-## مقدمه
+## Introduction
 
-در دنیای امروز، امنیت و حریم خصوصی کاربران یکی از مهم‌ترین اولویت‌های توسعه‌دهندگان نرم‌افزار به شمار می‌آید. در سیستم‌عامل اندروید، پرمیشن‌ها (مجوز‌ها) ابزار اصلی برای کنترل دسترسی اپلیکیشن‌ها به منابع مختلف دستگاه نظیر دوربین، میکروفون، موقعیت مکانی و اطلاعات تماس هستند. مدیریت صحیح این پرمیشن‌ها نه تنها به امنیت بیشتر سیستم کمک می‌کند، بلکه تجربه کاربری بهتری را نیز فراهم می‌آورد. با پیشرفت‌های مداوم در سیستم‌عامل اندروید و تغییرات در سیاست‌های حریم خصوصی، اهمیت درخواست‌های پرمیشن و نحوه مدیریت آن‌ها بیش از پیش به چشم می‌آید. این مقاله به بررسی عمیق و جامع پرمیشن‌ها در اندروید می‌پردازد و نکات مهم در خصوص امنیت، بهترین شیوه‌ها و چالش‌های موجود را مورد تحلیل قرار می‌دهد.
+In today's world, user security and privacy are among the most important priorities for software developers. In the Android operating system, permissions are the primary means of controlling applications' access to various device resources, such as the camera, microphone, location, and contact information. Proper management of these permissions not only improves system security but also provides a better user experience. With the continual evolution of Android and changes in privacy policies, the importance of permission requests and how they are managed has become increasingly apparent. This article provides an in-depth, comprehensive examination of Android permissions, analyzing important considerations concerning security, best practices, and existing challenges.
 
-## اهمیت پرمیشن‌ها در اندروید
+## The Importance of Permissions in Android
 
-پرمیشن‌ها در اندروید، به عنوان ابزاری اساسی در مدیریت دسترسی اپلیکیشن‌ها به منابع سیستم، اهمیت حیاتی در حفاظت از داده‌های کاربر و امنیت کلی دستگاه دارند. این مجوز‌ها مشخص می‌کنند که کدام بخش از اپلیکیشن‌ها می‌توانند به داده‌ها و منابع حساس دستگاه مانند دوربین، میکروفون، موقعیت مکانی، پیام‌ها یا فایل‌های شخصی دسترسی پیدا کنند. در صورتی که این دسترسی‌ها به درستی مدیریت نشوند یا درخواست‌های غیرضروری از کاربر دریافت شود، ممکن است آسیب‌پذیری‌های امنیتی ایجاد شوند که می‌توانند توسط مهاجمین مورد سوءاستفاده قرار گیرند. بررسی دقیق درخواست‌های پرمیشن و ارزیابی نحوه استفاده از آن‌ها از اهمیت بالایی برخوردار است؛ چرا که هرگونه اشتباه یا ضعف در این فرایند می‌تواند به‌عنوان یک نقطه‌ضعف در سیستم عمل کند.
+Android permissions are a fundamental means of managing applications' access to system resources and play a critical role in protecting user data and the overall security of the device. These permissions determine which parts of an application can access sensitive device data and resources, such as the camera, microphone, location, messages, or personal files. If access is not managed properly, or if unnecessary permissions are requested from users, security vulnerabilities may arise that attackers can exploit. Careful examination of permission requests and assessment of how permissions are used is essential because any error or weakness in this process can become a weak point in the system.
 
-مدیریت پرمیشن‌ها در اندروید، با ایجاد یک لایه کنترل دسترسی بین اپلیکیشن‌ها و منابع سیستم، به جلوگیری از دسترسی غیرمجاز و حفاظت از داده‌های حساس کمک می‌کند. از آنجا که کاربران ممکن است به‌طور ناآگاهانه مجوزهایی را به اپلیکیشن‌ها اعطا کنند که برای عملکرد واقعی اپلیکیشن ضروری نیستند، اهمیت شفاف‌سازی و توضیح دلایل درخواست پرمیشن‌ها برای کاربران دوچندان می‌شود. این شفافیت نه تنها موجب افزایش اعتماد کاربران می‌شود، بلکه به جلوگیری از دسترسی‌های غیرضروری و بالقوه خطرناک کمک می‌کند. به‌ویژه در اپلیکیشن‌هایی که دسترسی به منابع حساس را درخواست می‌کنند، مانند موقعیت مکانی یا تماس‌ها، نیاز به دقت و درک عمیق از نحوه مدیریت این مجوز‌ها برای کاهش خطرات امنیتی بسیار ضروری است.
+By establishing an access-control layer between applications and system resources, Android's permission management helps prevent unauthorized access and protect sensitive data. Since users may unknowingly grant applications permissions that are not essential to their actual functionality, clearly explaining the reasons for requesting permissions becomes even more important. Such transparency not only increases users' trust but also helps prevent unnecessary and potentially dangerous access. Especially in applications requesting access to sensitive resources such as location or calls, careful consideration and a thorough understanding of how these permissions are managed are essential to reduce security risks.
 
-در طراحی و توسعه اپلیکیشن‌ها باید به‌طور مداوم تمامی درخواست‌های پرمیشن را ارزیابی کرده و تنها آن دسته از دسترسی‌ها را درخواست کرد که به‌طور واقعی برای عملکرد اپلیکیشن ضروری هستند. این فرآیند نه تنها امنیت
+Throughout application design and development, all permission requests should be continually evaluated, and only the access that is genuinely necessary for application functionality should be requested. This process not only improves the security of the device and user information but also makes users more actively aware of the access they grant. Proper permission management in Android therefore serves as an important defensive layer, playing a key role in reducing security threats and protecting users' privacy.
 
-دستگاه و اطلاعات کاربر را بهبود می‌بخشد، بلکه موجب می‌شود تا کاربران به‌طور فعال‌تر در مورد دسترسی‌های اعطا شده آگاهی پیدا کنند. از این رو، مدیریت صحیح پرمیشن‌ها در اندروید، به‌عنوان یک لایه دفاعی مهم، نقشی کلیدی در کاهش تهدیدات امنیتی و حفاظت از حریم خصوصی کاربران ایفا می‌کند.
+### Objectives and Structure of This Article
 
-### هدف مقاله و ساختار آن
+This article aims to provide a comprehensive examination of permissions within the Android operating system, serving as a practical, technical reference for software engineers and Android application developers. It describes the Android permission process, the various permission types, and the use of each in detail so that developers can gain a deeper understanding of the system and use it more effectively in their applications.
 
-هدف این مقاله، بررسی جامع و کامل پرمیشن‌ها در سیستم‌عامل اندروید است، به‌طوریکه به‌عنوان یک مرجع عملی و فنی برای مهندسان نرم‌افزار و توسعه‌دهندگان اپلیکیشن‌های اندرویدی مورد استفاده قرار گیرد. در این مقاله، فرآیند پرمیشن‌ها در اندروید، انواع مختلف آن‌ها، و کاربرد هر یک به‌طور دقیق تشریح خواهد شد تا توسعه‌دهندگان بتوانند با درک عمیق‌تری از این سیستم، به‌طور مؤثرتر از آن در اپلیکیشن‌های خود بهره‌برداری کنند.
+Understanding and managing permissions correctly not only contributes to security and user privacy but also enables developers to obtain the greatest functionality and efficiency from their applications while requesting a minimum of permissions. By providing a practical, applicable guide, this article aims to help developers deliver a better user experience while adhering to security principles.
 
-درک و مدیریت صحیح پرمیشن‌ها، نه تنها به ارتقاء امنیت و حفظ حریم خصوصی کاربران کمک می‌کند، بلکه به توسعه‌دهندگان این امکان را می‌دهد که با درخواست حداقل مجوز‌ها، بیشترین عملکرد و کارایی را از اپلیکیشن‌های خود به دست آورند. هدف این مقاله آن است که با ارائه یک راهنمای عملی و کاربردی، به توسعه‌دهندگان کمک کند تا علاوه بر رعایت اصول امنیتی، تجربه کاربری بهتری نیز برای کاربران خود فراهم کنند.
+The article is structured to introduce the foundations and concepts of permissions, then examine their different types and how they can be requested and managed within application code. Finally, it presents best practices and key considerations for the optimal use of permissions and reduction of security risks. As a handbook, it is intended to be a valuable resource for any developer seeking a deeper understanding of Android permissions and their effective use in projects.
 
-ساختار مقاله به‌گونه‌ای طراحی شده است که ابتدا به توضیح مبانی و مفاهیم پرمیشن‌ها پرداخته، سپس انواع مختلف آن‌ها و نحوه درخواست و مدیریت آن‌ها در کد اپلیکیشن بررسی خواهد شد. در نهایت، بهترین شیوه‌ها و نکات کلیدی برای استفاده بهینه از پرمیشن‌ها و کاهش ریسک‌های امنیتی مطرح می‌شود. این مقاله، به‌عنوان یک ، handbook ابزاری ارزشمند برای هر توسعه‌دهنده‌ای خواهد بود که می‌خواهد درک عمیقی از پرمیشن‌ها در اندروید به دست آورد و از آن به‌طور مؤثر در پروژه‌های خود استفاده کند.
+## Permissions in the Android Operating System
 
-## پرمیشن ها در سیستم عامل اندروید
+### Definition of Permissions
 
-### تعریفی از پرمیشن‌ها
+Android permissions authorize applications to access specific device resources and data, such as the camera, microphone, location, or contact information. This system is designed to protect users' security and privacy so that each application can access only resources for which it has been specifically authorized, with user approval where applicable.
 
-پرمیشن‌ها در اندروید مجوزهایی هستند که به اپلیکیشن‌ها اجازه می‌دهند تا به منابع و داده‌های خاص دستگاه مانند دوربین، میکروفون، موقعیت مکانی، یا اطلاعات مخاطبین دسترسی پیدا کنند. این سیستم بهمنظور حفظ امنیت و حریم خصوصی کاربران طراحی شده است، به‌طوریکه هر اپلیکیشن فقط قادر به دسترسی به منابعی خواهد بود که به‌طور مشخص و با تأیید کاربر مجاز شده‌اند.
+## Types of Permissions in Android
 
-## انواع پرمیشن‌ها در اندروید
+Android permissions can broadly be divided into three main types, each with its own characteristics and uses.
 
-در اندروید، پرمیشن‌ها به طور کلی به سه نوع اصلی تقسیم می‌شوند که هرکدام ویژگی‌ها و کاربرد خاص خود را دارند:
+### Normal Permissions
 
-### پرمیشن‌های عادی (Normal Permissions)
+This type of permission is used to access resources or data that are not considered security-sensitive, such as internet access or user-interface settings. Normal permissions are granted automatically by the system and do not require user approval or a request to the user. These permissions are typically essential for the everyday functionality of applications and, because they do not have major security implications, do not require any corresponding intervention from the system.
 
-این نوع پرمیشن‌ها برای دسترسی به منابع یا داده‌هایی که از نظر امنیتی حساس نیستند، استفاده می‌شوند. برای مثال، دسترسی به اینترنت یا تنظیمات رابط کاربری. پرمیشن‌های عادی به‌طور خودکار توسط سیستم اعطا می‌شوند و نیازی به تأیید یا درخواست از سوی کاربر ندارند. این نوع مجوز‌ها معمولاً برای عملکرد روزمره اپلیکیشن‌ها ضروری هستند و به دلیل نداشتن تأثیرات امنیتی عمده، هیچگونه مداخل‌های از سوی سیستم برای آن‌ها وجود ندارد.
+### Dangerous Permissions
 
-### پرمیشن‌های خطرناک (Dangerous Permissions)
+Dangerous permissions are used to access more sensitive data or resources that may affect the user's security or privacy, such as location, the camera, the microphone, or the user's messages. These permissions require user authorization and are requested from the system at runtime. If the user does not grant these permissions, the application cannot access the corresponding resources.
 
-پرمیشن‌های خطرناک برای دسترسی به داده‌ها یا منابع حساس‌تر استفاده می‌شوند که می‌تواند بر امنیت یا حریم خصوصی کاربر تأثیر بگذارد. برای مثال، دسترسی به موقعیت مکانی، دوربین، میکروفون یا پیام‌های کاربر. این پرمیشن‌ها نیاز به تأیید و اجازه از سوی کاربر دارند و در زمان اجرا از سیستم درخواست می‌شوند. اگر کاربر این مجوز‌ها را نپذیرد، اپلیکیشن نمی‌تواند به آن منابع دسترسی پیدا کند.
+### Special Permissions
 
-### پرمیشن‌های ویژه (Special Permissions)
+These permissions are used specifically for particular system or application functions. They are generally required to access special or potentially dangerous device capabilities, such as system settings, modifying device behavior, or resources governed by specific rules. Examples include access to system settings and authorization to install applications from external sources. Such permissions may be requested only under particular circumstances or by applications with special levels of access.
 
-این پرمیشن‌ها به‌طور خاص برای عملکرد‌های خاص سیستم یا اپلیکیشن‌ها به کار میروند. این مجوز‌ها معمولاً برای دسترسی به قابلیت‌های خاص یا خطرناک دستگاه مانند دسترسی به تنظیمات سیستم، تغییر در رفتار دستگاه یا استفاده از منابعی که تحت قوانین خاص قرار دارند، نیاز است؛ برای مثال، دسترسی به تنظیمات سیستم یا مجوز برای نصب اپلیکیشن‌های خارجی. این نوع پرمیشن‌ها ممکن است تنها در شرایط خاص یا توسط اپلیکیشن‌هایی با سطح دسترسی ویژه درخواست شوند.
+### History and Evolution of the Android Permission System
 
-### تاریخچه و تکامل سیستم پرمیشن‌ها در اندروید
+Android's permission system has undergone numerous changes and improvements over the years. These changes have largely been a response to security and privacy requirements, as well as efforts to improve the user experience and provide more precise control over application access. The following sections examine the evolution of the permission system across Android versions in detail.
 
-سیستم پرمیشن‌ها در اندروید طی سال‌ها تغییرات و بهبود‌های بسیاری را تجربه کرده است. این تغییرات عمدتاً در پاسخ به نیاز‌های امنیتی و حریم خصوصی کاربران و همچنین بهمنظور ارتقای تجربه کاربری و کنترل دقیق‌تر دسترسی‌ها در اپلیکیشن‌ها بوده است. در ادامه، به تفصیل تکامل سیستم پرمیشن‌ها در هر نسخه از اندروید خواهیم پرداخت.
+### Early Android Versions (Before Android 6.0)
 
-### نسخه‌های اولیه اندروید (قبل از اندروید 6.0)
+In early Android versions, the permission system was designed around a static model: all required permissions were displayed together during application installation, and the user had to approve them all. This approach meant that an application could request permissions for resources such as the camera or location even if it did not actually use those resources.
 
-در نسخه‌های ابتدایی اندروید، سیستم پرمیشن‌ها به‌صورت استاتیک طراحی شده بود. به این معنا که هنگام نصب اپلیکیشن، تمامی پرمیشن‌های مورد نیاز به‌صورت یک‌جا نمایش داده میشدند و کاربر باید تمامی آن‌ها را تایید میکرد. این رویکرد باعث میشد که حتی اگر اپلیکیشن از منابعی مانند دوربین یا موقعیت مکانی استفاده نمیکرد، می‌توانست مجوز‌های مربوطه را نیز درخواست کند.
+![Figure 1. All permissions requested together during installation](../../assets/articles/android-permission-levels/page-10-figure-01.webp)
 
-![تصویر:1 درخواست تمامی مجوز‌ها به صورت یک‌جا هنگام نصب](../../assets/articles/android-permission-levels/page-10-figure-01.webp)
+*Figure 1. All permissions requested together during installation.*
 
-*تصویر:1 درخواست تمامی مجوز‌ها به صورت یک‌جا هنگام نصب*
+### Android 6.0 (Marshmallow): Introduction of Runtime Permissions
 
-### اندروید 6.0 (مارشملو) — معرفی پرمیشن‌های زمان اجرا
+In this version, the permission system changed significantly. Permission requests were no longer presented during installation. Instead, users were asked to grant the corresponding permission only when an application needed access to a sensitive resource. This change enabled users to approve only the access that was essential for an application.
 
-در این نسخه، سیستم پرمیشن‌ها به‌طور چشمگیری تغییر کرد. درخواست‌های پرمیشن دیگر هنگام نصب نمایش داده نمیشدند، بلکه تنها زمانی که اپلیکیشن به منابع حساس نیاز پیدا میکرد، از کاربر خواسته میشد تا پرمیشن مربوطه را تایید کند. این تغییر به کاربران این امکان را میداد که تنها دسترسیهایی را که برای اپلیکیشن ضروری بودند، تایید کنند.
+![Figure 2. Individual permission requests while an application is running](../../assets/articles/android-permission-levels/page-11-figure-01.webp)
 
-![تصویر:2 درخواست هر مجوز به صورت جداگانه در حین اجرای برنامه](../../assets/articles/android-permission-levels/page-11-figure-01.webp)
+*Figure 2. Individual permission requests while an application is running.*
 
-*تصویر:2 درخواست هر مجوز به صورت جداگانه در حین اجرای برنامه*
+### Android 10 (Q) and Further Privacy Changes
 
-### اندروید 10 (کیو) و تغییرات بیشتر در حریم خصوصی
+The release of Android 10 (Q) introduced significant changes to permission management, particularly in relation to privacy. One of its most important features was the introduction of restrictions on background location access. In this version, applications could access location information while actively in use, unless the user had specifically granted permission to access location in the background. These changes reflected greater attention to user privacy and more precise control over sensitive data.
 
-با انتشار اندروید ( 10 کیو) تغییرات قابل توجهی در سیستم مدیریت پرمیشن‌ها به‌ویژه در زمینه حریم خصوصی اعمال شد. یکی از مهم‌ترین ویژگی‌های این نسخه، محدود کردن دسترسی به موقعیت مکانی در پس‌زمینه بود. در این نسخه، اپلیکیشن‌ها فقط زمانی که به‌طور فعال در حال استفاده هستند، می‌توانند به موقعیت مکانی دسترسی داشته باشند، مگر اینکه کاربر به‌طور خاص اجازه دسترسی در پس‌زمینه را داده باشد. این تغییرات نشان‌دهنده توجه بیشتر به حریم خصوصی کاربران و کنترل دقیق‌تر بر داده‌های حساس است.
+### Android 11 and 12: Additional Privacy Rules
 
-### اندروید 11 و 12 — قوانین بیشتر در زمینه حریم خصوصی
+Android 11 and 12 also introduced new features related to security and permissions. These versions imposed further restrictions on access to sensitive data and resources, particularly call, message, and media data.
 
-اندروید 11 و 12 نیز ویژگی‌های جدیدی در زمینه امنیت و پرمیشن‌ها معرفی کردند. در این نسخه‌ها، محدودیت‌های بیشتری برای دسترسی به داده‌ها و منابع حساس به‌ویژه در زمینه داده‌های تماس، پیام‌ها و رسانه‌ها اعمال شد.
+Background permission management was also improved further, requiring applications to request specific permissions to access such resources.
 
-همچنین، مدیریت دسترسی به پرمیشن‌ها در پس‌زمینه بهبود بیشتری یافت و اپلیکیشن‌ها مجبور به درخواست مجوز‌های خاصی برای دسترسی به این منابع شدند.
+Following these changes, up to the release of Android 15 at the time of writing, the author had not observed a substantial change in the permission request process within Android's architecture.
 
-پس از این تغییرات، تا کنون که اندروید 15 نیز منتشر شده است، تغییرات محسوسی در روند درخواست پرمیشن‌ها در معماری اندروید دیده نشده است.
+## Structure and Model of Android Permissions
 
-## ساختار و مدل پرمیشن‌ها در اندروید
+Android's permission structure and model are designed to enable precise control over applications' access to system resources and sensitive user data. With the objective of protecting users' security and privacy, the system divides access into different categories and manages each differently according to its sensitivity. The Android permission model enables applications to request corresponding permissions only when they need particular resources. At the same time, it allows users to make informed decisions about which applications should have access to which resources. This system enables developers to design their applications more precisely and securely, while giving users greater freedom in managing the access they grant.
 
-ساختار و مدل پرمیشن‌ها در اندروید به‌گونه‌ای طراحی شده است که امکان کنترل دقیق دسترسی اپلیکیشن‌ها به منابع سیستم و داده‌های حساس کاربران را فراهم می‌آورد. این سیستم، با هدف حفاظت از حریم خصوصی و امنیت کاربران، دسترسی‌ها را به دسته‌های مختلف تقسیم کرده و هر کدام از این دسترسی‌ها را بر اساس سطح حساسیت آن‌ها به‌طور متفاوت مدیریت می‌کند. مدل پرمیشن‌ها در اندروید به اپلیکیشن‌ها این امکان را می‌دهد که تنها در صورت نیاز به منابع خاصی، مجوز‌های مربوطه را درخواست کنند و در عین حال به کاربران این اختیار را می‌دهد که به‌طور آگاهانه تصمیم‌گیری کنند که کدام اپلیکیشن‌ها به چه منابعی دسترسی داشته باشند. این سیستم به توسعه‌دهندگان اجازه می‌دهد تا اپلیکیشن‌های خود را به‌طور دقیق‌تر و ایمنتر طراحی کنند، در حالی که به کاربران نیز آزادی عمل بیشتری در مدیریت دسترسی‌های اعطا شده می‌دهد.
+![Figure 3. Application response to a user's decision on whether to grant a permission](../../assets/articles/android-permission-levels/page-12-figure-01.webp)
 
-![تصویر:3 طریقه بازخورد اپلیکیشن‌ها به تصمیم کاربر در خصوص اعطای مجوز](../../assets/articles/android-permission-levels/page-12-figure-01.webp)
+*Figure 3. Application response to a user's decision on whether to grant a permission.*
 
-*تصویر:3 طریقه بازخورد اپلیکیشن‌ها به تصمیم کاربر در خصوص اعطای مجوز*
+### System-Level Permissions
 
-### پرمیشن‌های سطح سیستم (System Permissions)
+System-level permissions in Android refer to permissions that give applications access to sensitive system resources or low-level device features. Such permissions are typically used for specialized administrative operations that require elevated levels of access, and are generally used by the system itself or by preinstalled and system applications. System-level permissions often have a higher security level and are typically granted only to applications that interact with the operating system or device hardware.
 
-پرمیشن‌های سطح سیستم در اندروید به پرمیشن‌هایی اطلاق می‌شود که به اپلیکیشن‌ها دسترسی به منابع حساس سیستم یا ویژگی‌های سطح پایین دستگاه را می‌دهند. این نوع پرمیشن‌ها معمولاً برای عملیات‌های خاص و مدیریتی استفاده می‌شوند که به سطح دسترسی بالاتری نیاز دارند و معمولاً توسط سیستم یا اپلیکیشن‌های پیش‌فرض و سیستمی استفاده می‌شوند. پرمیشن‌های سطح سیستم اغلب از سطح امنیتی بالاتری برخوردار هستند و معمولاً تنها به اپلیکیشن‌هایی که با سیستم عامل یا سختافزار دستگاه ارتباط دارند، اعطا می‌شوند.
+These permissions may involve access to device settings, alterations to the system structure, user management, or access to information and resources that are not generally available to ordinary applications. For example, the original document describes `android.permission.ACCESS_SUPERUSER` (access to root commands) and `android.permission.WRITE_SETTINGS` (access to system settings) as examples of system-level access allowing applications to make particular changes to the operating system.
 
-این پرمیشن‌ها می‌توانند شامل دسترسی به تنظیمات دستگاه، تغییرات در ساختار سیستم، مدیریت کاربران، یا حتی دسترسی به اطلاعات و منابعی باشند که معمولاً برای اپلیکیشن‌های عادی قابل دسترسی نیستند. برای مثال، پرمیشن‌هایی مانند ( android.permission.ACCESS_SUPERUSER دسترسی به دستورات روت) یا ( android.permission.WRITE_SETTINGS دسترسی به تنظیمات سیستم) از جمله پرمیشن‌های سطح سیستم هستند که به اپلیکیشن‌ها اجازه می‌دهند تا تغییرات خاصی را در سیستم عامل اعمال کنند.
+![Figure 4. Request for root authorization through SuperUser](../../assets/articles/android-permission-levels/page-13-figure-01.webp)
 
-![تصویر:4 درخواست مجوز روت (SuperUser)](../../assets/articles/android-permission-levels/page-13-figure-01.webp)
+*Figure 4. Request for root authorization through SuperUser.*
 
-*تصویر:4 درخواست مجوز روت (SuperUser)*
+These types of permissions are generally granted by default to applications that need to interact with the operating system or device hardware, such as device-management applications, security applications, or system utilities. Because such permissions provide broader access, they must be used very carefully to avoid the risks associated with potential misuse.
 
-این نوع پرمیشن‌ها معمولاً به‌طور پیش‌فرض به اپلیکیشن‌هایی که نیاز به تعامل با سیستم عامل یا سختافزار دستگاه دارند، مانند اپلیکیشن‌های مدیریت دستگاه، امنیت، یا ابزار‌های سیستمی، اعطا می‌شوند. بهدلیل دسترسی وسیعتری که این نوع پرمیشن‌ها فراهم می‌کنند، باید با دقت زیادی استفاده شوند تا از خطرات احتمالی ناشی از سوءاستفاده از این دسترسی‌ها جلوگیری شود.
+## Android Permission Categories in Detail
 
-## انواع پرمیشن‌ها در اندروید
+In the Android operating system, permissions are grouped into several categories. Each is described separately in the sections below.
 
-در سیستم عامل اندروید، پرمیشن‌ها به چند دسته تقسیم می‌شوند که در ادامه به تفکیک و توضیح هرکدام می‌پردازیم.
+### Dangerous Permissions
 
-### پرمیشن‌های خطرناک (Dangerous Permissions)
+Dangerous permissions in Android authorize applications to access sensitive device resources and data and can directly affect users' security or privacy. To prevent unauthorized access to personal information—including location, contacts, messages, the camera, and the microphone—these permissions require informed approval from the user. Android specifically distinguishes these permissions from normal permissions. Because access to such data can be sensitive for users, applications must obtain the user's consent when using these resources.
 
-پرمیشن‌های خطرناک در اندروید به مجوزهایی اطلاق می‌شوند که به اپلیکیشن‌ها دسترسی به منابع و داده‌های حساس دستگاه را می‌دهند و می‌تواند به‌طور مستقیم بر امنیت یا حریم خصوصی کاربران تأثیر بگذارد. این پرمیشن‌ها برای جلوگیری از دسترسی‌های غیرمجاز به اطلاعات شخصی، از جمله موقعیت مکانی، مخاطبین، پیام‌ها، دوربین و میکروفون، نیازمند تأیید آگاهانه از سوی کاربر هستند. سیستم اندروید به‌طور ویژه این نوع پرمیشن‌ها را از پرمیشن‌های عادی تفکیک می‌کند و از آنجایی که دسترسی به این داده‌ها می‌تواند برای کاربران حساس باشد، از اپلیکیشن‌ها درخواست می‌شود که هنگام استفاده از این منابع، از کاربر اجازه بگیرند.
+Dangerous permissions must be requested at runtime. This means that when an application needs access to a sensitive resource, the user is asked to grant the corresponding permission. This system provides users with more precise oversight of applications' access to their data. If a user denies a permission, the application cannot access the sensitive data, thereby effectively enhancing security and privacy.
 
-پرمیشن‌های خطرناک باید در زمان اجرا (Runtime) درخواست شوند، به این معنی که هنگامی که اپلیکیشن نیاز به دسترسی به یکی از این منابع حساس دارد، از کاربر خواسته می‌شود که مجوز آن داده شود. این سیستم به کاربران امکان می‌دهد تا بر دسترسی‌های اپلیکیشن‌ها به داده‌های خود نظارت دقیق‌تری داشته باشند. اگر کاربر این مجوز‌ها را رد کند، اپلیکیشن نمی‌تواند به داده‌های حساس دسترسی پیدا کند، و این موضوع به‌طور مؤثری امنیت و حریم خصوصی را تقویت می‌کند.
+The following table presents dangerous permissions and the purpose of each:
 
-در ادامه جدولی از پرمیشن‌های خطرناک و کاربرد هرکدام آورده شده است:
-
-| پرمیشن | کاربرد |
+| Permission | Purpose |
 | --- | --- |
-| `android.permission.CAMERA` | دسترسی به دوربین دستگاه |
-| `android.permission.ACCESS_FINE_LOCATION` | دسترسی به موقعیت مکانی دقیق دستگاه |
-| `android.permission.ACCESS_COARSE_LOCATION` | دسترسی به موقعیت مکانی تقریبی دستگاه |
-| `android.permission.RECORD_AUDIO` | دسترسی به میکروفون دستگاه |
-| `android.permission.READ_CONTACTS` | دسترسی به فهرست مخاطبین دستگاه، از جمله شماره تلفن‌ها، ایمیل‌ها و نام‌ها |
-| `android.permission.READ_SMS` | دسترسی به تمام SMS های موجود در دستگاه |
-| `android.permission.SEND_SMS` | مجوز ارسال SMS |
-| `android.permission.READ_CALL_LOG` | دسترسی به تاریخچه تماس‌های تلفنی، شامل تماس های ورودی و خروجی و مدت زمان تماس |
-| `android.permission.WRITE_EXTERNAL_STORAGE` | دسترسی به حافظه خارجی دستگاه |
-| `android.permission.GET_ACCOUNTS` | دسترسی به اکانت های موجود روی دستگاه |
+| `android.permission.CAMERA` | Access to the device camera |
+| `android.permission.ACCESS_FINE_LOCATION` | Access to precise device location |
+| `android.permission.ACCESS_COARSE_LOCATION` | Access to approximate device location |
+| `android.permission.RECORD_AUDIO` | Access to the device microphone |
+| `android.permission.READ_CONTACTS` | Access to the device's contacts, including phone numbers, email addresses, and names |
+| `android.permission.READ_SMS` | Access to all SMS messages stored on the device |
+| `android.permission.SEND_SMS` | Permission to send SMS messages |
+| `android.permission.READ_CALL_LOG` | Access to call history, including incoming and outgoing calls and call duration |
+| `android.permission.WRITE_EXTERNAL_STORAGE` | Access to external device storage |
+| `android.permission.GET_ACCOUNTS` | Access to accounts present on the device |
 
-*جدول:2 پرمیشن‌های خطرناک و کاربرد هر کدام*
+*Table 2. Dangerous permissions and their purposes.*
 
-### پرمیشن‌های عادی (Normal Permissions)
+### Normal Permissions
 
-پرمیشن‌های عادی در اندروید به مجوزهایی اطلاق می‌شود که به اپلیکیشن‌ها اجازه دسترسی به منابع یا داده‌هایی را می‌دهند که از نظر امنیتی حساس نیستند و تهدیدی برای حریم خصوصی یا امنیت کاربر ایجاد نمی‌کنند. این نوع پرمیشن‌ها معمولاً به‌طور خودکار و بدون نیاز به تأیید کاربر توسط سیستم اعطا می‌شوند، زیرا دسترسی به این منابع به‌طور معمول هیچگونه تهدیدی برای داده‌های شخصی کاربران ایجاد نمی‌کند.
+Normal permissions in Android allow applications to access resources or data that are not considered security-sensitive and do not constitute a threat to the user's security or privacy. These permissions are typically granted automatically by the system without the need for user approval, because accessing these resources does not normally pose a threat to users' personal data.
 
-پرمیشن‌های عادی برای دسترسی به منابعی مانند اتصال به اینترنت، خواندن داده‌های عمومی، یا استفاده از برخی ویژگی‌های سیستم طراحی شده‌اند که نیاز به سطح بالاتری از امنیت ندارند. به‌عنوان مثال، دسترسی به اینترنت یا تنظیمات صوتی دستگاه از جمله این نوع پرمیشن‌ها هستند که به‌طور معمول هیچگونه تأثیر منفی بر حریم خصوصی یا امنیت کاربران ندارند.
+Normal permissions are intended to provide access to resources such as internet connectivity, reading publicly available data, or using certain system features that do not require a higher level of security. For example, internet access and access to device audio settings are among the types of permissions that generally do not have a negative impact on the user's security or privacy according to the original article.
 
-در ادامه یک جدول از پرمیشن‌های عادی و کاربرد هرکدام آورده شده است:
+The following table lists the permissions categorized as normal in the original document and their respective purposes:
 
-| پرمیشن | کاربرد |
+| Permission | Purpose |
 | --- | --- |
-| `android.permission.INTERNET` | دسترسی به اینترنت |
-| `android.permission.ACCESS_NETWORK_STATE` | دسترسی به وضعیت شبکه |
-| `android.permission.ACCESS_WIFI_STATE` | دسترسی به وضعیت Wi-Fi |
-| `android.permission.VIBRATE` | دسترسی به ویبره دستگاه |
-| `android.permission.SET_TIME_ZONE` | تغییر تایم زون |
-| `android.permission.SET_WALLPAPER` | تغییر تصویر پس‌زمینه |
-| `android.permission.READ_EXTERNAL_STORAGE` | خواندن حافظه خارجی |
-| `android.permission.CHANGE_WIFI_STATE` | روشن یا خاموش کردن Wi-Fi |
+| `android.permission.INTERNET` | Internet access |
+| `android.permission.ACCESS_NETWORK_STATE` | Access to network state |
+| `android.permission.ACCESS_WIFI_STATE` | Access to Wi-Fi state |
+| `android.permission.VIBRATE` | Access to the device's vibration functionality |
+| `android.permission.SET_TIME_ZONE` | Changing the time zone |
+| `android.permission.SET_WALLPAPER` | Changing the wallpaper |
+| `android.permission.READ_EXTERNAL_STORAGE` | Reading external storage |
+| `android.permission.CHANGE_WIFI_STATE` | Enabling or disabling Wi-Fi |
 
-*جدول ۳: پرمیشن‌های عادی و کاربرد هر کدام (عنوان جدول در سند اصلی به اشتباه «خطرناک» آمده است.)*
+*Table 3. Normal permissions and their purposes (the original document incorrectly labels the table "Dangerous permissions").*
 
-### پرمیشن‌های ویژه
+### Special Permissions
 
-در سیستم‌عامل اندروید، برخی از پرمیشن‌ها به‌طور خاص برای دسترسی به ویژگی‌های حساس یا منابع سیستمی طراحی شده‌اند. این پرمیشن‌ها به دلیل اینکه ممکن است تأثیر زیادی بر امنیت، حریم خصوصی و عملکرد دستگاه بگذارند، برای استفاده نیازمند تأیید دستی از سوی کاربر هستند. به عبارت دیگر، زمانی که یک اپلیکیشن درخواست دسترسی به این پرمیشن‌ها می‌کند، کاربر باید خود به تنظیمات دستگاه رفته و این دسترسی‌ها را به‌طور دستی فعال کند.
+Some Android permissions are specifically designed to provide access to sensitive capabilities or system resources. Because these permissions can significantly affect the security, privacy, and operation of a device, their use requires manual approval from the user. In other words, when an application requests access associated with these permissions, the user must navigate to device settings and manually enable the corresponding access.
 
-این پرمیشن‌ها معمولاً برای دسترسی به ویژگی‌های مهم سیستم مانند ذخیره‌سازی کامل، بهینه‌سازی باتری، مدیریت اعلان‌ها یا نمایش پنجره‌های شناور به‌کار میروند و تنها اپلیکیشن‌هایی که این دسترسی‌ها را به‌طور ویژه و با دلیل نیاز دارند می‌توانند از آن‌ها استفاده کنند.
+Such permissions are typically used to access important system features such as full storage access, battery optimization, notification management, or the display of floating windows. Only applications with a specific, justified need for this access should use them.
 
-### دسترسی به ذخیره‌سازی کامل (Full Storage Access)
+### Full Storage Access
 
-این پرمیشن به اپلیکیشن‌ها اجازه می‌دهد که به تمام فایل‌ها و دایرکتوری‌ها در حافظه داخلی و خارجی دستگاه دسترسی داشته باشند. این نوع دسترسی برای اپلیکیشن‌هایی مانند مدیریت فایل‌ها یا پشتیبان‌گیری ضروری است.
+This permission allows applications to access all files and directories on the device's internal and external storage. Such access is essential for applications such as file managers and backup utilities.
 
-اما این دسترسی حساس است زیرا می‌تواند به فایل‌های شخصی و حساس کاربر مانند اسناد، عکس‌ها، و ویدئو‌ها دسترسی پیدا کند. در صورت سوءاستفاده از این دسترسی، اپلیکیشن‌ها می‌توانند به داده‌های خصوصی سرک بکشند یا حتی آن‌ها را تغییر دهند، حذف کنند یا به بیرون ارسال کنند. بنابراین، کاربر باید به‌طور دستی در تنظیمات دستگاه، این دسترسی را فعال کند.
+However, it is sensitive because it can provide access to users' personal and confidential files, including documents, photos, and videos. If this access is misused, applications can inspect private data or even modify, delete, or transmit it externally. The user must therefore enable this access manually in the device settings.
 
-### دسترسی به بهینه‌سازی باتری (Battery Optimization)
+### Battery Optimization Exemption
 
-این پرمیشن به اپلیکیشن‌ها اجازه می‌دهد که از بهینه‌سازی باتری صرفنظر کنند و اپلیکیشن می‌تواند در پس‌زمینه به‌طور مداوم اجرا شود. این پرمیشن برای اپلیکیشن‌هایی است که نیاز دارند در پس‌زمینه اجرا شوند، مانند اپلیکیشن‌های ردیابی موقعیت مکانی یا اپلیکیشن‌های ارسال اعلان‌ها. با این حال، در صورت سوءاستفاده، این دسترسی می‌تواند منجر به مصرف بیش از حد باتری و کاهش عمر آن شود. این پرمیشن نیز نیاز به تأیید دستی از سوی کاربر دارد و به‌طور معمول در تنظیمات باتری دستگاه فعال می‌شود.
+This permission allows applications to be exempted from battery optimization, enabling an application to run continuously in the background. It is intended for applications that need to run in the background, such as location-tracking applications or notification-delivery applications. If misused, however, this access can lead to excessive battery consumption and reduced battery life. This permission also requires manual approval from the user and is generally enabled through the device's battery settings.
 
-### دسترسی پنجره شناور (Floating Window)
+### Floating Window Access
 
-این پرمیشن به اپلیکیشن‌ها اجازه می‌دهد که پنجره‌های اپلیکیشن در بالای سایر اپلیکیشن‌ها نمایش داده شود.
+This permission allows applications to display their windows over other applications.
 
-به‌طور مثال، اپلیکیشن‌های مسنجر می‌توانند با این پرمیشن پنجره‌های شناور برای ارسال و دریافت پیام‌ها ایجاد کنند. این دسترسی حساس است زیرا اگر اپلیکیشنی به‌طور نادرست از آن استفاده کند، ممکن است پنجره‌های مزاحم یا فریبند‌های را نمایش دهد که اطلاعات کاربر را سرقت کرده یا تجربه کاربری را مختل کند. کاربر باید به‌طور دستی از تنظیمات دستگاه این دسترسی را فعال کند.
+For example, messaging applications can use this permission to create floating windows for sending and receiving messages. This access is sensitive because an application that uses it improperly may display intrusive or deceptive windows that steal user information or disrupt the user experience. The user must enable this access manually through the device settings.
 
-### دسترسی به تنظیمات اعلان‌ها (Notification Settings)
+### Notification Settings Access
 
-این پرمیشن به اپلیکیشن‌ها اجازه می‌دهد که اعلان‌ها را مدیریت کرده و تنظیمات آن‌ها را تغییر دهند. اپلیکیشن‌ها می‌توانند با این دسترسی، اعلان‌ها را برای کاربر شخصیسازی کرده یا اولویت‌های اعلان‌ها را تغییر دهند. اگر اپلیکیشن‌ها از این پرمیشن سوءاستفاده کنند، می‌توانند اعلان‌های جعلی ارسال کنند یا اعلان‌های مهم را پنهان کنند.
+This permission allows applications to manage notifications and change their settings. Applications can use this access to personalize notifications for the user or modify notification priorities. If applications misuse this permission, they may send fraudulent notifications or hide important notifications.
 
-این دسترسی نیز نیازمند تأیید دستی از کاربر است و باید از تنظیمات اعلان‌ها فعال شود.
+This access also requires manual approval from the user and must be enabled through notification settings.
 
-### دسترسی به مدیریت نصب برنامه‌ها (Package Installation)
+### Package Installation Access
 
-این پرمیشن به اپلیکیشن‌ها اجازه می‌دهد که اپلیکیشن‌های خارجی (APK ها) را نصب کنند. این پرمیشن برای اپلیکیشن‌هایی که می‌خواهند اپلیکیشن‌های جدید نصب کنند، مانند اپلیکیشن‌های مدیریت فایل یا نصبکننده‌های APK استفاده می‌شود. دسترسی به این پرمیشن بسیار حساس است زیرا اپلیکیشن‌ها می‌توانند نرم‌افزار‌های مخرب را نصب کنند یا نرم‌افزار‌های آلوده را جایگزین اپلیکیشن‌های قانونی کنند. به همین دلیل، این دسترسی باید به‌طور دستی توسط کاربر از تنظیمات دستگاه فعال شود تا امنیت دستگاه حفظ گردد.
+This permission allows applications to install external applications (APKs). It is used by applications that need to install new applications, such as file managers or APK installers. Access to this permission is highly sensitive because applications could install malicious software or replace legitimate applications with infected software. For this reason, the user must enable such access manually through the device settings to preserve device security.
 
-## چگونگی درخواست پرمیشن‌ها در کد اپلیکیشن
+## Requesting Permissions in Application Code
 
-برای استفاده از هرگونه مجوز و دسترسی در اندروید، نیاز است که به سیستم عامل اندروید اعلام کنیم که قصد استفاده از چنین پرمیشن‌هایی را داریم، سپس اقدام به درخواست آن مجوز‌ها کرده و در صورت تایید از سوی کاربر و سیستم‌عامل، از آن مجوز‌ها استفاده کنیم. در ادامه به بررسی نحوه اعلام و درخواست مجوز‌ها در سیستم‌عامل اندروید خواهیم پرداخت.
+To use any permission or access capability in Android, we must declare to the operating system that the application intends to use the corresponding permissions. The permissions are then requested, and after approval by the user and operating system, the application can make use of them. The following sections examine how permissions are declared and requested within the Android operating system.
 
-### نحوه درخواست پرمیشن‌ها در AndroidManifest.xml
+### Declaring Permissions in AndroidManifest.xml
 
-در اندروید، برای درخواست پرمیشن‌ها، باید آن‌ها را در فایل AndroidManifest.xml به سیستم‌عامل اعلام کرد. این فایل به سیستم اندروید اطلاع می‌دهد که اپلیکیشن شما به کدام پرمیشن‌ها نیاز دارد. بسته به نوع پرمیشن، ممکن است نیاز به درخواست‌های اضافی در زمان اجرا نیز باشد. بدین منظور کافیست در فایل AndroidManifest.xml با استفاده از تگ `<uses-permission>` به سیستم‌عامل اندروید اعلام کنیم که قصد داریم از چه مجوزهایی استفاده کنیم. برای مثال:
+In Android, permissions must be declared to the operating system in the AndroidManifest.xml file. This file informs the Android system which permissions an application requires. Depending on the type of permission, additional runtime requests may also be necessary. To declare the intended permissions to the Android operating system, the relevant `<uses-permission>` elements are added to AndroidManifest.xml, as illustrated in the following example:
 
-![تصویر:5 نحوه اعلام مجوز‌های درخواستی در فایل AndroidManifest.xml](../../assets/articles/android-permission-levels/page-18-figure-01.webp)
+![Figure 5. Declaring required permissions in AndroidManifest.xml](../../assets/articles/android-permission-levels/page-18-figure-01.webp)
 
-*تصویر:5 نحوه اعلام مجوز‌های درخواستی در فایل AndroidManifest.xml*
+*Figure 5. Declaring required permissions in AndroidManifest.xml.*
 
-### درخواست پرمیشن‌های زمان اجرا
+### Requesting Runtime Permissions
 
-برای برخی دسترسی‌های خاص و مهم، برای مثال، دسترسی به موقعیت مکانی، دوربین، یا میکروفون، علاوه بر اعلام نیاز دسترسی در AndroidManifest.xml نیاز است که به طور جداگانه از کاربر نیز این دسترسی‌ها را در حین اجرای برنامه درخواست کنیم.
+For certain important and specific types of access, such as location, the camera, or the microphone, declaring the required access in AndroidManifest.xml is not sufficient. The application must also request these permissions separately from the user while it is running.
 
-در زبان کاتلین، فرآیند درخواست پرمیشن‌های زمان اجرا به‌طور ساده و شفاف انجام می‌شود. در ادامه به‌طور کامل نحوه درخواست پرمیشن‌های زمان اجرا را با استفاده از کاتلین توضیح داده خواهد شد.
+In Kotlin, runtime permission requests can be implemented in a straightforward and transparent manner. The following sections explain how to request runtime permissions in Kotlin in detail.
 
-### بررسی وضعیت پرمیشن
+### Checking Permission Status
 
-قبل از درخواست هر پرمیشن، ابتدا باید بررسی کنید که آیا اپلیکیشن قبلاً این پرمیشن را دریافت کرده است یا خیر.
+Before requesting any permission, first check whether the application has already been granted that permission.
 
-در صورت عدم دسترسی به پرمیشن، باید این پرمیشن را از کاربر درخواست کنید. برای این کار، از متد `checkSelfPermission()` استفاده می‌شود. در این مرحله، اگر پرمیشن مورد نیاز موجود نباشد، باید از کاربر آن را درخواست کرد.
+If the permission has not been granted, it must be requested from the user. To check for this, the `checkSelfPermission()` method is used. If the required permission is absent, the application must request it from the user.
 
-در کاتلین، این کار به‌صورت زیر انجام می‌شود:
+In Kotlin, this is done as illustrated below:
 
-![تصویر:6 بررسی وضعیت پرمیشن و درخواست پرمیشن در صورتی که قبلاً دریافت نشده](../../assets/articles/android-permission-levels/page-19-figure-01.webp)
+![Figure 6. Checking permission status and requesting a permission if it has not already been granted](../../assets/articles/android-permission-levels/page-19-figure-01.webp)
 
-*تصویر:6 بررسی وضعیت پرمیشن و درخواست پرمیشن در صورتی که قبلاً دریافت نشده*
+*Figure 6. Checking permission status and requesting a permission if it has not already been granted.*
 
-در این کد، از متد `checkSelfPermission()` برای بررسی وضعیت پرمیشن استفاده می‌شود. اگر پرمیشن ACCESS_FINE_LOCATION اعطا نشده باشد، از کاربر درخواست می‌شود تا این پرمیشن را قبول کند.
+In this code, the `checkSelfPermission()` method checks permission status. If the `ACCESS_FINE_LOCATION` permission has not been granted, the user is asked to grant it.
 
-### درخواست پرمیشن
+### Requesting a Permission
 
-اگر پرمیشن مورد نیاز در گذشته اعطا نشده باشد یا قبلاً درخواست شده، اما کاربر آن را رد کرده باشد، می‌توان از متد `requestPermissions()` برای درخواست آن از کاربر استفاده کرد. در این کد، پرمیشن‌هایی که نیاز به تأیید کاربر دارند را می‌توان درخواست کرد. در اینجا به‌طور خاص، از پرمیشن ACCESS_FINE_LOCATION نام برده شده است.
+If a required permission has not previously been granted, or was requested but denied by the user, the `requestPermissions()` method can be used to request the permission from the user. Permissions requiring user confirmation can be requested in this code. In this example, the `ACCESS_FINE_LOCATION` permission is specifically referenced.
 
-![تصویر:7 نحوه درخواست پرمیشن در کاتلین](../../assets/articles/android-permission-levels/page-20-figure-01.webp)
+![Figure 7. Requesting a permission in Kotlin](../../assets/articles/android-permission-levels/page-20-figure-01.webp)
 
-*تصویر:7 نحوه درخواست پرمیشن در کاتلین*
+*Figure 7. Requesting a permission in Kotlin.*
 
-PERMISSION_REQUEST_CODE یک شناسه یکتا است که برای شناسایی درخواست‌های مختلف پرمیشن استفاده می‌شود.
+`PERMISSION_REQUEST_CODE` is a unique identifier used to distinguish different permission requests.
 
-### بررسی نتیجه درخواست
+### Handling the Permission Request Result
 
-پس از اینکه کاربر به درخواست پرمیشن پاسخ داد (اجازه دادن یا رد کردن)، متد `onRequestPermissionsResult()` فراخوانی می‌شود. شما باید این متد را override کرده و نتیجه را بررسی کنید که آیا کاربر مجوز را پذیرفته است یا خیر.
+After the user has responded to a permission request by granting or denying it, the `onRequestPermissionsResult()` method is invoked. You must override this method and evaluate the result to determine whether the user granted the permission.
 
-در کاتلین، به‌طور معمول، کد زیر برای بررسی نتیجه استفاده می‌شود:
+In Kotlin, the following code is typically used to examine the result:
 
-![تصویر:8 نحوه برخورد با تایید یا عدم تایید پرمیشن ها در اندروید](../../assets/articles/android-permission-levels/page-21-figure-01.webp)
+![Figure 8. Handling granted and denied permissions in Android](../../assets/articles/android-permission-levels/page-21-figure-01.webp)
 
-*تصویر:8 نحوه برخورد با تایید یا عدم تایید پرمیشن ها در اندروید*
+*Figure 8. Handling granted and denied permissions in Android.*
 
-در این کد:
+In this code:
 
-- :requestCode
-- کد دلخواهی که برنامهنویس برای تشخص درخواست مربوط به دریافت یک یا چند پرمیشن مشخص کرده است.
+- `requestCode`: An arbitrary code assigned by the developer to identify a request for one or more permissions.
+- `permissions`: An array containing the requested permissions.
+- `grantResults`: An array containing the results of the permission requests, indicating whether each permission was granted. A result of `PackageManager.PERMISSION_GRANTED` means that the user has granted the permission.
 
-- :permissions
-- آرای‌های از پرمیشن‌های درخواستی است.
-- :grantResults
-- آرای‌های از نتایج درخواست‌ها است که نشان می‌دهد آیا پرمیشن‌ها پذیرفته شده‌اند یا خیر. اگر نتیجه PackageManager.PERMISSION_GRANTED باشد، به این معنی است که کاربر پرمیشن را پذیرفته است.
+## Best Practices for Permission Management
 
-## بهترین شیوه‌ها برای مدیریت پرمیشن‌ها
+Proper management of Android permissions is extremely important because it directly affects security, user privacy, and the user experience. When permission requests are not made correctly or transparently, users may mistakenly grant permissions that lead to unauthorized access to sensitive data and harm their privacy. Permission requests should also be made only when necessary and in response to an application's actual need for particular resources, avoiding intrusive and unnecessary requests. Ultimately, proper permission management can improve user trust, increase application security, and prevent legal problems relating to privacy.
 
-مدیریت صحیح پرمیشن‌ها در اندروید از اهمیت بالایی برخوردار است زیرا به طور مستقیم بر امنیت، حریم خصوصی کاربران و تجربه کاربری تأثیر می‌گذارد. در صورتی که درخواست‌های پرمیشن به‌طور صحیح و شفاف انجام نشود، کاربران ممکن است به اشتباه مجوزهایی را اعطا کنند که منجر به دسترسی غیرمجاز به داده‌های حساس و آسیب به حریم خصوصی کاربر شود. همچنین، درخواست پرمیشن‌ها باید به گون‌های باشد که تنها در مواقع ضروری و بر اساس نیاز اپلیکیشن به منابع خاص انجام گیرد، تا از درخواست‌های مزاحم و غیرضروری جلوگیری شود. در نهایت، مدیریت درست پرمیشن‌ها می‌تواند به بهبود اعتماد کاربران، ارتقای امنیت اپلیکیشن و جلوگیری از مشکلات قانونی مربوط به حریم خصوصی منجر شود.
+### Transparent Permission Management for Users
 
-### مدیریت شفاف پرمیشن‌ها برای کاربران
+Transparent permission management is one of the fundamental principles of designing secure and trustworthy Android applications. Developers should clearly and precisely inform users why each permission is required and how such access affects their user experience and security. Rather than requesting access to sensitive resources generically and without explanation, an application should ask users to make an informed decision about each permission, and requests should be presented only when they are genuinely necessary. Furthermore, appropriate information and a logical explanation when requesting permissions can build users' trust and help avoid repeated permission denials. Applications should also allow permissions to be revoked or changed at any time so that users maintain full control over the access they have granted.
 
-مدیریت شفاف پرمیشن‌ها برای کاربران یکی از ارکان اصلی طراحی اپلیکیشن‌های امن و قابل اعتماد در اندروید است. این امر به این معناست که توسعه‌دهندگان باید به‌طور واضح و دقیق به کاربران اطلاع دهند که چرا به هر پرمیشن نیاز دارند و چگونه این دسترسی‌ها بر تجربه کار بری و امنیت آن‌ها تأثیر می‌گذارند. به جای درخواست دسترسی به منابع حساس به‌طور عمومی و بدون توضیح، باید از کاربران خواسته شود که هر پرمیشن را به‌طور آگاهانه و دقیق قبول کنند، و این درخواست‌ها باید فقط زمانی انجام شود که واقعا ً به آن‌ها نیاز باشد. بهعلاوه، اطلاعرسانی مناسب در هنگام درخواست پرمیشن‌ها و نمایش دلایل منطقی برای این درخواست‌ها، می‌تواند اعتماد کاربران را جلب کرده و باعث جلوگیری از رد کردن پرمیشن‌ها به‌طور مداوم شود. همچنین، اپلیکیشن‌ها باید قابلیت لغو یا تغییر پرمیشن‌ها را در هر زمان فراهم کنند تا کاربران بتوانند به‌طور کامل بر دسترسی‌های اعطا شده کنترل داشته باشند.
+### Requesting Essential Permissions and Avoiding Excessive Permissions
 
-### استفاده از پرمیشن‌های ضروری و اجتناب از پرمیشن‌های اضافی
+In cybersecurity, and particularly in the context of red-team operations, correct use of permissions is one of the most important aspects of secure application design. Requesting excessive permissions not only disrupts the user experience but can also create opportunities for attackers to misuse sensitive information. A key principle of secure application design is to use the fewest permissions necessary to carry out a particular task. The original article observes that, in some situations, requesting one dangerous permission may provide access to multiple sensitive resources in the context of a particular operation, instead of making multiple, repeated requests for each resource individually.
 
-در دنیای امنیت سایبری و به‌ویژه در زمینه عملیات‌های تیم قرمز، استفاده صحیح از پرمیشن‌ها یکی از مهم‌ترین جنبه‌ها در طراحی اپلیکیشن‌های امن است. درخواست بیش از حد پرمیشن‌ها می‌تواند نه تنها تجربه کاربری را مختل کند بلکه برای مهاجمان فرصتهایی برای سوءاستفاده از اطلاعات حساس فراهم می‌آورد. یکی از نکات کلیدی در طراحی اپلیکیشن‌های امن، استفاده از کمترین پرمیشن‌های الازم برای انجام یک وظیفه خاص است. در بسیاری از موارد، می‌توان با درخواست یک پرمیشن خطرناک، دسترسی به چندین منبع حساس را به‌طور همزمان فراهم کرد، به جای اینکه درخواست‌های متعدد و مکرر برای هر منبع به‌طور جداگانه انجام گیرد.
+For example, the article discusses video recording: rather than making separate requests for camera and microphone access, the original example describes using a dangerous permission such as `android.permission.CAMERA` in a recording flow that involves both camera and microphone access. It notes that microphone use in this situation is implicit and does not imply independent control over the microphone. The intended benefit of this approach is both improved security and a better user experience, because the user sees only one permission request rather than multiple repeated prompts.
 
-برای مثال، برای فیلمبرداری به جای درخواست‌های مجزای دسترسی به دوربین، و میکروفون به‌طور جداگانه، در برخی موارد می‌توان با درخواست یک پرمیشن خطرناک مانند android.permission.CAMERA که دسترسی به دوربین و میکروفون را همزمان فراهم می‌کند، از درخواست‌های متعدد جلوگیری کرد (الازم به ذکر است که در این روش امکان استفاده از میکروفن دستگاه به صورت ضمنی فراهم می‌شود و به معنای کنترل مستقل از دوربین بر روی میکروفن نیست).این روش نه تنها امنیت بیشتری را فراهم می‌آورد بلکه تجربه کاربری را نیز بهبود می‌بخشد، زیرا کاربر تنها یک بار درخواست پرمیشن را مشاهده می‌کند و از درخواست‌های مکرر اجتناب می‌شود.
+Furthermore, additional permissions are often unnecessary when the required operation can be performed through existing system capabilities without interrupting the user. For example, many applications use the `INTERNET` permission to access the internet, which is not presented as a sensitive permission, although many tasks may not actually require it. Another commonly encountered example is the use of `ACCESS_FINE_LOCATION` to obtain precise location. In some application scenarios, the article discusses using publicly available information, such as Wi-Fi network information, to determine an approximate location rather than requesting sensitive permissions. In this way, the intended functionality may sometimes be achieved through normal permissions that do not require user approval, such as access to Wi-Fi or network state. Another more concrete example discussed in the article is `NotificationListenerService`. This form of access allows an application to manage incoming notifications. From a red-team perspective, the author notes that notification content may expose data that might otherwise require `READ_SMS` or similar permissions. This illustrates the importance of accounting for indirect access to sensitive information through notifications.
 
-علاوه بر این، در بسیاری از مواقع نیازی به درخواست پرمیشن‌های اضافی نیست و می‌توان با استفاده از قابلیت‌های سیستم و بدون جلب توجه کاربر، عملیات مورد نیاز را انجام داد. به‌عنوان مثال، بسیاری از اپلیکیشن‌ها برای دسترسی به اینترنت از پرمیشن INTERNET استفاده می‌کنند، که از نظر امنیتی مشکلی ندارد اما برای بسیاری از کار‌ها ممکن است در واقع نیازی به این پرمیشن نباشد. یک نمونه رایج دیگر، استفاده از ویژگی ACCESS_FINE_LOCATION برای دریافت موقعیت مکانی دقیق است. اما در برخی از اپلیکیشن‌ها، داده‌های عمومی مانند شبکه Wi-Fi می‌تواند برای تعیین موقعیت مکانی تقریبی (بدون نیاز به درخواست پرمیشن‌های حساس) استفاده شود. به این ترتیب، در بسیاری از مواقع می‌توان از پرمیشن‌های نرمالی که نیاز به تأیید کاربر ندارند استفاده کرد، مانند دسترسی به وضعیت Wi-Fi یا وضعیت شبکه، و در عین حال به هدف خود دست یافت. یک مثال دیگر که از مثال‌های قبل ملموستر است، استفاده از NotificationListenerService می‌باشد. این دسترسی این امکان را برای اپلیکیشن فراهم می‌کند که تمام نوتیفیکشن‌های دریافتی را مدیریت کند. این به تیم‌های قرمز این امکان را می‌دهد تا بدون نیاز به درخواست READ_SMS یا پرمیشن‌های مشابه برای دیگر کار‌ها، به راحتی و فقط با استفاده از نوتیفیکیشن‌های دریافتی، به داده‌های مورد نیاز دسترسی پیدا کنند.
+### Managing Background Permission Requests
 
-### مدیریت درخواست‌های پرمیشن در پس‌زمینه
+Managing background permission requests is an important aspect of Android application design that directly affects user privacy and device security. Applications that need to operate in the background, such as location trackers, messaging applications, and monitoring utilities, must carefully manage which permissions they request and when those requests occur. To manage these requests correctly, particularly when sensitive permissions are involved, the principles of transparency and least privilege must be followed.
 
-مدیریت درخواست‌های پرمیشن در پس‌زمینه یکی از جنبه‌های مهم در طراحی اپلیکیشن‌های اندروید است که تأثیر مستقیم بر حریم خصوصی کاربر و امنیت دستگاه دارد. اپلیکیشن‌هایی که نیاز به فعالیت در پس‌زمینه دارند، مانند اپلیکیشن‌های ردیابی موقعیت مکانی، اپلیکیشن‌های پیام‌رسان و ابزار‌های نظارتی، باید به دقت مدیریت کنند که چه پرمیشن‌هایی درخواست می‌کنند و چه زمانی این درخواست‌ها را انجام می‌دهند. برای مدیریت صحیح این درخواست‌ها، به‌ویژه در زمینه پرمیشن‌های حساس، الازم است که از اصول شفافیت و حداقل دسترسی پیروی شود.
+### Background Permissions and Their Challenges
 
-### پرمیشن‌های پس‌زمینه و چالش‌های آن
+Starting with Android 10, the operating system has imposed specific restrictions on background-related permissions. For example, if an application needs background location access, it must request a specific permission named `ACCESS_BACKGROUND_LOCATION`, which is separate from `ACCESS_FINE_LOCATION` or `ACCESS_COARSE_LOCATION`.
 
-از اندروید 10 به بعد، سیستم عامل به‌طور خاص برای پرمیشن‌های مرتبط با پس‌زمینه محدودیتهایی اعمال کرده است. به‌عنوان مثال، اگر اپلیکیشن نیاز به دسترسی به موقعیت مکانی در پس‌زمینه داشته باشد، باید پرمیشن خاصی به نام ACCESS_BACKGROUND_LOCATION را درخواست کند، که جدا از پرمیشن ACCESS_FINE_LOCATION یا ACCESS_COARSE_LOCATION است.
+### Managing Requests for Background Access
 
-### مدیریت درخواست‌های پرمیشن در پس‌زمینه
+When requesting background permissions, first ensure that such access is explained clearly and transparently to the user. When requesting access to sensitive resources such as background location, tell the user why this access is necessary and how it contributes to an improved user experience. This helps maintain user trust and avoid permission denials.
 
-برای درخواست پرمیشن‌ها در پس‌زمینه، ابتدا باید اطمینان حاصل کنید که این دسترسی‌ها به‌طور واضح و شفاف برای کاربر توضیح داده شوند. هنگامی که درخواست دسترسی به منابع حساس مانند موقعیت مکانی در پس‌زمینه درخواست می‌شود، باید به کاربر اعلام کنید که چرا این دسترسی ضروری است و چگونه به بهبود تجربه کاربری کمک می‌کند. این امر به حفظ اعتماد کاربر و اجتناب از رد درخواست‌ها کمک می‌کند.
+### Sensitive Background Permissions
 
-### پرمیشن‌های حساس پس‌زمینه
+Requests for access to sensitive background resources, such as location or background camera use, are made separately from normal permission requests. This means that if an application needs to use location in the background, the user must be informed that this access will take place only when necessary. Additionally, the user must be asked to approve this access separately.
 
-درخواست‌های پرمیشن برای منابع حساس در پس‌زمینه (مانند موقعیت مکانی یا استفاده از دوربین در پس‌زمینه) به‌طور مجزا از پرمیشن‌های معمولی انجام می‌شود. این به دان معناست که اگر اپلیکیشن نیاز به استفاده از موقعیت مکانی در پس‌زمینه دارد، باید به کاربر اطلاع داد که این دسترسی فقط در صورت نیاز انجام خواهد شد. علاوه بر این، باید از کاربر درخواست شود که به‌طور جداگانه این دسترسی را تایید کند.
+For example, if an application requires background location tracking, it should follow two stages:
 
-به عنوان مثال، اگر یک اپلیکیشن نیاز به ردیابی موقعیت مکانی در پس‌زمینه داشته باشد، باید از دو مرحله استفاده کند:
+- Request `ACCESS_FINE_LOCATION` to obtain precise location while the application is being used.
+- Request `ACCESS_BACKGROUND_LOCATION` to access location in the background.
 
-- درخواست پرمیشن ACCESS_FINE_LOCATION برای دسترسی به موقعیت مکانی دقیق در زمان اجرای اپلیکیشن.
+![Figure 9. Requesting ACCESS_BACKGROUND_LOCATION](../../assets/articles/android-permission-levels/page-25-figure-01.webp)
 
-- درخواست پرمیشن ACCESS_BACKGROUND_LOCATION برای استفاده از موقعیت مکانی در پس‌زمینه.
+*Figure 9. Requesting ACCESS_BACKGROUND_LOCATION.*
 
-![تصویر:9 نحوه درخواست پرمیشن ACCESS_BACKGROUND_LOCATION](../../assets/articles/android-permission-levels/page-25-figure-01.webp)
+### Impact of Improper Background Request Management
 
-*تصویر:9 نحوه درخواست پرمیشن ACCESS_BACKGROUND_LOCATION*
+Requesting permissions incorrectly or excessively can have the following consequences:
 
-### تأثیر مدیریت نادرست درخواست‌ها در پس‌زمینه
+- **Disruption of the user experience:** Repeated permission requests, especially those involving background access, can annoy users and cause them to deny requests.
+- **Reduced user trust:** If users feel that an application asks them for excessive access to resources, their trust in that application decreases.
 
-اگر پرمیشن‌ها به‌طور نادرست یا بیش از حد درخواست شوند، این امر می‌تواند منجر به موارد زیر شود:
+## Best Practices for Background Permission Management
 
-- اختلال در تجربه کاربری:
-- درخواست‌های متعدد پرمیشن به‌ویژه در پس‌زمینه، ممکن است برای کاربر آزاردهنده باشد و منجر به رد درخواست‌ها شود.
+How active background permissions are managed, and how and on what basis they are requested from users, are important considerations. Handling them appropriately can increase users' trust in the application, improve its functionality, and consequently enhance its continued usability and stability. The major topics in this area are examined below.
 
-- کاهش اعتماد کاربران:
-- اگر کاربران احساس کنند که اپلیکیشن از آن‌ها برای دسترسی به منابع، بیش از حد درخواست می‌کند، اعتمادشان نسبت به اپلیکیشن کاهش می‌یابد.
+### Request Permissions Only When Necessary
 
-## بهترین شیوه‌ها برای مدیریت پرمیشن‌ها در پس‌زمینه
+Request a permission only when an application actively needs the corresponding resource or data. For example, if an application requires location access only while it is being used, there is no need to request background location permission.
 
-اینکه چطور پرمیشن‌های فعال در پس‌زمینه را مدیریت کنیم و اینکه چطور و با چه منطقی از کاربر آن‌ها را درخواست کنیم، موضوع مهمی است که رعایت آن موجب افزایش اعتماد کاربر به اپلیکیشن و بهبود عملکرد اپلیکیشن و در نتیجه حفظ و پایداری آن می‌شود. در ادامه عناوین مهم این مبحث را بررسی میکنیم.
+### Accurately Identify Permission Requirements
 
-### درخواست فقط در صورت لزوم
+Explaining why a permission is being requested is one of the most important considerations. If, for any reason, a user is not convinced that the application should have the required permission and access, the application's workflow may be disrupted. Therefore, before making the request, use professional and convincing language to explain the need to the user and prepare them to make an informed decision about granting it.
 
-تنها در زمانی که اپلیکیشن به‌طور فعال به منبع یا داده نیاز دارد، درخواست پرمیشن کنید. به عنوان مثال، اگر اپلیکیشن فقط در زمان استفاده نیاز به موقعیت مکانی دارد، لزومی به درخواست پرمیشن پس‌زمینه وجود ندارد.
+### Efficient Resource Management
 
-### شناسایی دقیق نیاز به پرمیشن‌ها
+Permission requests should be made effectively and efficiently to avoid unnecessary background requests.
 
-توضیح چرایی درخواست پرمیشن یکی از مهم ترین مواردی است که باید به آن توجه شود. اگر کاربر بنا به هر دلیلی قانع نشود که مجوز و دسترسی مورد نیاز اپلیکیشن را اعطا کند، روند کار اپلیکیشن دچار اختالالتی خواهد شد. بنابراین نیاز است که به شکلی حرف‌های و با ادبیاتی قانع کننده، پیش از درخواست پرمیشن، ذهن کاربر را برای تایید کردن آن آماده کنیم.
+For example, tracking applications should stop accessing location when they are no longer using it. In resource optimization, services can be used to improve an application's functionality.
 
-### مدیریت بهینه منابع
+## Tools and Libraries for Permission Management
 
-درخواست پرمیشن‌ها باید به‌طور مؤثر و بهینه انجام شود تا از درخواست‌های غیرضروری در پس‌زمینه جلوگیری شود.
+In Android application development, correct permission management not only helps preserve users' security and privacy but also provides a better user experience. Various tools and libraries are available to simplify the permission request and management process for developers. These libraries are particularly useful for runtime permission requests and for managing access at different points during application execution.
 
-به‌عنوان مثال، اپلیکیشن‌های ردیابی باید وقتی که از موقعیت مکانی استفاده نمی‌کنند، دسترسی به موقعیت مکانی را قطع کنند. در بحث مدیریت بهینه منابع، با کمک گرفتن از سرویس‌ها می‌توان عملکرد اپلیکیشن را بهبود داد.
+### Android Permission Request Libraries
 
-## ابزار‌ها و کتابخانه‌های مفید برای مدیریت پرمیشن‌ها
+This section introduces and examines two well-known and popular libraries: EasyPermissions and PermissionX. In addition to simplifying code, these libraries enable developers to manage permissions more effectively and securely. By describing each library's workflow in detail and providing code snippets, the following sections examine how they can be used in real projects.
 
-در توسعه اپلیکیشن‌های اندروید، مدیریت صحیح پرمیشن‌ها نه تنها به حفظ امنیت و حریم خصوصی کاربران کمک می‌کند، بلکه تجربه کاربری بهتری را نیز فراهم می‌آورد. در این راستا، ابزار‌ها و کتابخانه‌های مختلفی وجود دارند که فرایند درخواست و مدیریت پرمیشن‌ها را برای توسعه‌دهندگان ساده‌تر می‌کنند. این کتابخانه‌ها به‌ویژه در زمینه درخواست پرمیشن‌های زمان اجرا و مدیریت دسترسی‌ها در زمان‌های مختلف اجرا، به اپلیکیشن‌ها کمک می‌کنند.
+### EasyPermissions
 
-### کتابخانه‌های درخواست پرمیشن در اندروید
+EasyPermissions is a popular library for simplifying permission management in Android applications. It helps developers implement runtime permission requests easily and improve the user experience. Using this library reduces the coding complexity associated with permission management and makes the permission request process effective and transparent for users. Its main features include the following:
 
-در این بخش، به معرفی و بررسی دو کتابخانه معروف و محبوب EasyPermissions و PermissionX خواهیم پرداخت. این کتابخانه‌ها علاوه بر سادهسازی کدنویسی، به توسعه‌دهندگان امکان می‌دهند تا به‌طور مؤثرتر و ایمنتر پرمیشن‌ها را مدیریت کنند. همچنین، با شرح دقیق روند کار هر کتابخانه و ارائه قطعه کدهایی، نحوه استفاده از آن‌ها در پروژه‌های واقعی را بررسی خواهیم کرد.
+- **Runtime permission support:** Runtime permission requests can be managed easily.
+- **Support for multiple requests:** Several permissions can be requested simultaneously without complex code.
+- **Appropriate handling of request results:** Permission responses can be managed through simple, uncomplicated methods.
+- **A simple and transparent interface:** Straightforward methods can be used to request permissions and check their status.
 
-### کتابخانه EasyPermissions
+### Adding EasyPermissions to Project Dependencies
 
-EasyPermissions یک کتابخانه محبوب برای سادهسازی مدیریت پرمیشن‌ها در اپلیکیشن‌های اندروید است. این کتابخانه به توسعه‌دهندگان کمک می‌کند تا درخواست‌های پرمیشن‌های زمان اجرا را به راحتی پیاده‌سازی کرده و تجربه کاربری را بهبود دهند. استفاده از این کتابخانه به کاهش پیچیدگی‌های کدنویسی مرتبط با مدیریت پرمیشن‌ها کمک می‌کند و فرآیند درخواست پرمیشن را به‌طور مؤثر و شفاف برای کاربران انجام می‌دهد. از ویژگی‌های کلیدی این کتابخانه می‌توان به موارد زیر اشاره کرد:
+To use this library, as with other libraries, add it to the project dependencies in the build.gradle file.
 
-- پشتیبانی از Runtime Permissions:
-- به راحتی می‌توانید درخواست پرمیشن‌ها را در زمان اجرا مدیریت کنید.
-- پشتیبانی از درخواست‌های چندگانه:
-- امکان درخواست چندین پرمیشن به‌طور همزمان بدون نیاز به کدنویسی پیچیده.
-- واکنش مناسب به نتایج درخواست‌ها:
-- مدیریت پاسخ‌های پرمیشن‌ها با استفاده از متد‌های ساده و بدون پیچیدگی.
-- رابط کاربری ساده و شفاف:
-- استفاده از متد‌های ساده برای درخواست پرمیشن‌ها و بررسی وضعیت آن‌ها.
-### اضافه کردن EasyPermissions به نیازمندی‌های پروژه
+![Adding EasyPermissions to project dependencies](../../assets/articles/android-permission-levels/page-28-figure-01.webp)
 
-برای استفاده از این کتابخانه (همانند سایر کتابخانه‌ها) نیاز است که در فایل build.gradle آن را به عنوان نیازمندی‌های پروژه اضافه کنید.
+*Figure 10. Adding EasyPermissions to project dependencies.*
 
-![شیوه اضافه کردن EasyPermissions به نیازمندی‌های پروژه](../../assets/articles/android-permission-levels/page-28-figure-01.webp)
+After adding the library, it can be used to request permissions.
 
-*تصویر ۱۰: شیوه اضافه کردن EasyPermissions به نیازمندی‌های پروژه*
+### Requesting Permissions with EasyPermissions
 
-بعد از افزودن کتابخانه، می‌توانید از آن برای درخواست پرمیشن‌ها استفاده کنید.
+To request permissions, use the `EasyPermissions.requestPermissions` method. For example, to request location access from the user, the following code can be executed:
 
-### درخواست پرمیشن با استفاده از EasyPermissions
+![Figure 11. Creating a button to request location access](../../assets/articles/android-permission-levels/page-28-figure-02.webp)
 
-برای درخواست پرمیشن‌ها، کافی است از متد EasyPermissions.requestPermissions استفاده کنید. به‌طور مثال، برای دریافت دسترسی موقعیت مکانی از کاربر، کافیست کد زیر را اجرا کنیم:
+*Figure 11. Creating a button to request location access.*
 
-![تصویر:11 ایجاد یک دکمه به جهت دریافت دسترسی موقعیت مکانی](../../assets/articles/android-permission-levels/page-28-figure-02.webp)
+This function requires at least four arguments:
 
-*تصویر:11 ایجاد یک دکمه به جهت دریافت دسترسی موقعیت مکانی*
+- **Host:** An Activity or Fragment from which the permission request is issued.
+- **Rationale:** If the user does not grant the permission the first time it is requested, a message containing the text specified in the rationale is displayed to the user on subsequent requests.
+- **Request Code:** An arbitrary code identifying the intended permission request.
+- **Perms:** The permissions to be requested from the user.
 
-این تابع نیاز به حداقل چهار آرگومان دارد:
+### Handling the Permission Request Result
 
-- :Host
-- یک Activity یا Fragment که درخواست پرمیشن از آنجا صادر می‌شود.
-- :Rationale
-- اگر اولین باری که از کاربر پرمیشن درخواست می‌شود، آن را قبول نکند، دفعات بعدی یک پیغام با متن تنظیم شده در rationale به کاربر نمایش داده می‌شود.
+After requesting a permission, its result must be checked. To do so, override the `onPermissionsGranted` and `onPermissionsDenied` methods in the Activity or Fragment. These methods are called when the user grants or denies the request.
 
-- :Request Code
-- کدی که برای درخواست پرمیشن مد نظر داریم (دلخواه است).
-- :Perms
-- پرمیشن هایی که قصد داریم از کاربر درخواست کنیم.
-### بررسی نتیجه درخواست پرمیشن
+![Figure 12. Handling permission request approval or denial](../../assets/articles/android-permission-levels/page-29-figure-01.webp)
 
-پس از درخواست پرمیشن، باید نتیجه را بررسی کنید. برای این کار باید متد onPermissionsGranted و onPermissionsDenied را در ا کتیویتی یا فرگمنت خود override کنید. این متد‌ها زمانی فراخوانی می‌شوند که کاربر درخواست را قبول یا رد کند.
+*Figure 12. Handling permission request approval or denial.*
 
-![تصویر:12 واکنش به تایید یا عدم تایید درخواست پرمیشن](../../assets/articles/android-permission-levels/page-29-figure-01.webp)
+### PermissionX
 
-*تصویر:12 واکنش به تایید یا عدم تایید درخواست پرمیشن*
+PermissionX is another Android permission management library that substantially simplifies the process of requesting and managing runtime permissions. This library is designed particularly for handling multiple permission requests at once and helps developers manage access to sensitive device resources through a simple API. Its main features include the following:
 
-### کتابخانه PermissionX
+- **Multiple permission request management:** Several permissions can be requested simultaneously through a single, straightforward request.
+- **Runtime permission support:** Like EasyPermissions, this library provides effective runtime permission requests.
+- **Simple user-facing interface:** Permissions can be managed without substantial complexity or lengthy code.
+- **Support for more detailed requests:** For example, background permission requests, including requests for background location access.
 
-PermissionX یک کتابخانه دیگر برای مدیریت پرمیشن‌ها در اندروید است که فرآیند درخواست و مدیریت پرمیشن‌های زمان اجرا را بهطرز چشمگیری ساده می‌کند. این کتابخانه به‌ویژه برای مدیریت درخواست‌های چندگانه پرمیشن در یک زمان طراحی شده است و به توسعه‌دهندگان کمک می‌کند تا با استفاده از یک API ساده، دسترسی به منابع حساس دستگاه را مدیریت کنند. از ویژگی های کلیدی PermissionX می‌توان به موارد زیر اشاره کرد:
+### Adding PermissionX to Project Dependencies
 
-- مدیریت درخواست‌های چندگانه پرمیشن:
-- امکان درخواست همزمان چندین پرمیشن با یک درخواست ساده.
-- پشتیبانی از Runtime Permissions:
-- همانند، EasyPermissions این کتابخانه نیز به‌طور مؤثر، پرمیشن‌ها را در زمان اجرا درخواست می‌کند.
+To use this library, as with other libraries, add it to the project dependencies in the build.gradle file.
 
-- رابط کاربری ساده:
-- امکان مدیریت پرمیشن‌ها بدون پیچیدگی‌های زیاد و بدون نیاز به کد‌های طولانی.
-- پشتیبانی از درخواست‌های با جزئیات بیشتر:
-- مانند درخواست پرمیشن‌های پس‌زمینه (مثلاً درخواست پرمیشن دسترسی به موقعیت مکانی در پس‌زمینه).
+![Adding PermissionX to project dependencies](../../assets/articles/android-permission-levels/page-30-figure-01.webp)
 
-### اضافه کردن PermissionX به نیازمندی‌های پروژه
+*Figure 12. Adding PermissionX to project dependencies (figure number as used in the original document).*
 
-برای استفاده از این کتابخانه (همانند سایر کتابخانه‌ها) نیاز است که در فایل build.gradle آن را به عنوان نیازمندی‌های پروژه اضافه کنید.
+The library can now be used in the project.
 
-![شیوه اضافه کردن PermissionX به نیازمندی‌های پروژه](../../assets/articles/android-permission-levels/page-30-figure-01.webp)
+### Requesting Permissions with PermissionX
 
-*تصویر ۱۲: شیوه اضافه کردن PermissionX به نیازمندی‌های پروژه*
+To request permissions, use the `PermissionX.request` method, as described in the original article. For example, to obtain user permission to read contacts, access the camera, and make calls, the following approach can be used:
 
-حال می‌توانید از این کتابخانه در پروژه خود استفاده کنید.
+![Figure 13. Requesting multiple permissions simultaneously using PermissionX](../../assets/articles/android-permission-levels/page-30-figure-02.webp)
 
-### درخواست پرمیشن با استفاده از PermissionX
+*Figure 13. Requesting multiple permissions simultaneously using PermissionX.*
 
-برای درخواست پرمیشن‌ها، کافی است از متد PermissionX.request استفاده کنید. به‌طور مثال، اگر می‌خواهید از کاربر دسترسی به خواندن مخاطبین، دوربین و تماس را دریافت کنید، می‌توانید به‌صورت زیر عمل کنید:
+In the code above, we first initialize the `PermissionX` class. Note that PermissionX requires a `FragmentActivity` rather than an ordinary `Activity`. We then list the permissions that we intend to request from the user in the `permissions` function, use the `request` function to request them from the user, and subsequently check which permissions the user granted or denied.
 
-![تصویر:13 درخواست چندین پرمیشن به طور همزمان با استفاده از PermissionX](../../assets/articles/android-permission-levels/page-30-figure-02.webp)
+## The Future of Android Permissions
 
-*تصویر:13 درخواست چندین پرمیشن به طور همزمان با استفاده از PermissionX*
+With advances in technology and growing concerns about users' security and privacy, the management of permissions within the Android operating system continues to evolve. In recent years, Google has paid particular attention to improving Android permission management to protect both devices and user data while also improving the user experience. From introducing new runtime permission request systems to imposing greater restrictions on access to sensitive data, each Android version has introduced changes in this area. This section examines recent developments in Android permission management and analyzes changes anticipated in future versions of the operating system. It also discusses the influence of new privacy rules on future permission development and implementation, along with the challenges and opportunities facing developers.
 
-در کد بالا، ابتدا کلاس PermissionX را مقداردهی کرده‌ایم (توجه داشته باشید که برای استفاده از، PermissionX باید از FragmentActivity به جای یک Activity عادی استفاده کنید)، سپس پرمیشن‌هایی که قصد داریم از کاربر درخواست کنیم را در تابع permissions لیست کرده‌ایم و در ادامه با استفاده از تابع، request پرمیشن‌ها را از کاربر درخواست کرده و پس از آن، تایید یا عدم تایید آن‌ها توسط کاربر را بررسی کرده‌ایم.
+### Recent Advances in Permission Management
 
-## آینده پرمیشن‌ها در اندروید
+In recent years, Google has made considerable efforts to improve Android's permission management in ways that enhance device security and user privacy while also making the user experience simpler and more transparent. These advancements are particularly noticeable in permission requests, restrictions on access to sensitive data, and greater user control over device resources. Some of the most important advancements in this area are discussed below.
 
-با پیشرفت فناوری و افزایش نگرانی‌های مربوط به حریم خصوصی و امنیت کاربران، مدیریت پرمیشن‌ها در سیستم‌عامل اندروید به‌طور مداوم در حال تغییر و تحول است. در سال‌های اخیر، گوگل به‌طور خاص توجه زیادی به بهبود شیوه‌های مدیریت پرمیشن‌ها در اندروید داشته است تا نه تنها امنیت دستگاه‌ها و داده‌های کاربران حفظ شود، بلکه تجربه کاربری نیز بهبود یابد. از معرفی سیستم‌های جدید درخواست پرمیشن در زمان اجرا تا اعمال محدودیت‌های بیشتر در زمینه دسترسی به داده‌های حساس، هر نسخه از اندروید تغییرات جدیدی را در این زمینه معرفی کرده است. در این بخش، به بررسی پیشرفت‌های اخیر در مدیریت پرمیشن‌ها در اندروید و تحلیل تغییرات مورد انتظار در نسخه‌های آینده این سیستم‌عامل خواهیم پرداخت. همچنین، به تاثیر قوانین جدید حریم خصوصی بر روند توسعه و پیاده‌سازی پرمیشن‌ها در آینده خواهیم پرداخت و چالش‌ها و فرصت‌های پیشروی توسعه‌دهندگان در این راستا را بررسی خواهیم کرد.
+### Runtime Permissions
 
-### پیشرفت‌های جدید در مدیریت پرمیشن‌ها
+One of the greatest advances in permission management was the introduction of runtime permissions in Android 6.0 (Marshmallow). Previously, permissions were requested statically when an application was installed. With the introduction of runtime permissions, however, applications can now access sensitive resources only when the user grants the appropriate permission. This feature allows users to exercise greater control over application access and prevent unnecessary access.
 
-در سال‌های اخیر، گوگل تلاش زیادی کرده است تا مدیریت پرمیشن‌ها در اندروید را به‌گونه‌ای ارتقا دهد که هم امنیت دستگاه‌ها و حریم خصوصی کاربران را بهبود بخشد و هم تجربه کاربری را ساده‌تر و شفاف‌تر کند. این پیشرفت‌ها به‌ویژه در زمینه درخواست پرمیشن‌ها، محدودیت‌های دسترسی به داده‌های حساس و تقویت کنترل کاربر بر روی منابع دستگاه، برجسته هستند. در ادامه به برخی از مهم‌ترین پیشرفت‌های جدید در این زمینه اشاره خواهیم کرد.
+### Restrictions on Background Location Access
 
-### پرمیشن‌های زمان اجرا (Runtime Permissions)
+One of the notable changes in permission management is the introduction of stricter restrictions on background location access. Starting with Android 10, location access is restricted to situations in which an application is actively being used unless background location access is separately authorized. This change means that applications obtain permission from the user when they need to use location and helps prevent unnecessary access. Furthermore, to access location in the background, applications must receive specific authorization from the user, increasing the transparency of the permission request process.
 
-یکی از بزرگترین پیشرفت‌ها در مدیریت پرمیشن‌ها، معرفی پرمیشن‌های زمان اجرا در نسخه اندروید ( 6.0 مارشملو) بود. پیش از این، پرمیشن‌ها به‌طور استاتیک در زمان نصب اپلیکیشن درخواست میشدند، اما با معرفی پرمیشن‌های زمان اجرا، اپلیکیشن‌ها ا کنون تنها زمانی می‌توانند به منابع حساس دسترسی پیدا کنند که کاربر مجوز آن را تایید کند. این ویژگی به کاربران این امکان را می‌دهد که کنترل بیشتری بر روی دسترسی‌های اپلیکیشن‌ها داشته باشند و از دسترسی‌های غیرضروری جلوگیری کنند.
+### More Precise and Transparent Management of Background Permission Requests
 
-### محدودیت‌های دسترسی به موقعیت مکانی در پس‌زمینه
+Over time, Android has sought to manage background permissions more precisely and transparently. Android 10 first introduced specific permissions such as `ACCESS_BACKGROUND_LOCATION`, required specifically for background location access. Google has also stated that applications cannot access sensitive device resources such as background location without the user's knowledge and authorization. This feature enables users to manage their personal information more precisely.
 
-یکی از تغییرات قابل توجه در مدیریت پرمیشن‌ها، معرفی محدودیت‌های شدیدتر در دسترسی به موقعیت مکانی در پس‌زمینه است. از اندروید 10 به بعد، دسترسی به موقعیت مکانی تنها زمانی مجاز است که اپلیکیشن به‌طور فعال در حال استفاده باشد. این تغییر موجب شده است که اپلیکیشن‌ها تنها زمانی که نیاز به استفاده از موقعیت مکانی دارند، از کاربر مجوز دریافت کنند و از دسترسی‌های غیرضروری جلوگیری شود. علاوه بر این، برای دسترسی به موقعیت مکانی در پس‌زمینه، اپلیکیشن‌ها باید از کاربر اجازه خاصی دریافت کنند که این قابلیت شفافیت بیشتری را به فرآیند درخواست پرمیشن اضافه کرده است.
+### More Sensitive and Transparent Permissions
 
-### مدیریت دقیق‌تر و شفاف‌تر درخواست پرمیشن‌های پس‌زمینه
+With increasing concerns about users' privacy, Google has placed considerable emphasis on transparency in permission requests. Applications must now explain precisely why a particular permission is needed. This feature helps users better understand the reasons for permission requests and approve only those permissions that are genuinely necessary. This advancement is particularly important for sensitive permissions such as access to the camera, microphone, and location.
 
-با گذشت زمان، اندروید تلاش کرده است تا پرمیشن‌های پس‌زمینه را دقیق‌تر و شفاف‌تر مدیریت کند. در اندروید، 10 برای اولین بار از پرمیشن‌های خاصی مانند ACCESS_BACKGROUND_LOCATION استفاده شد که فقط برای دسترسی به موقعیت مکانی در پس‌زمینه نیاز است. همچنین، گوگل اعلام کرده است که اپلیکیشن‌ها نمی‌توانند بدون اطلاع و مجوز کاربر به منابع حساس دستگاه مانند موقعیت مکانی در پس‌زمینه دسترسی پیدا کنند. این ویژگی به کاربران این امکان را می‌دهد که اطلاعات شخصی خود را با دقت بیشتری مدیریت کنند.
+### Specific Permissions for Access to Sensitive Data
 
-### مجوز‌های حساس‌تر و شفاف‌تر
+Android 11 and later versions have introduced more specific permissions, particularly for accessing sensitive data such as messages, calls, and media. These changes ensure that applications obtain user authorization when they need access to such data and impose more restrictions than before on applications' access to these sensitive resources. For example, accessing call and message data requires specific permissions, helping reduce the likelihood of misuse of such data.
 
-با افزایش نگرانی‌های مربوط به حریم خصوصی کاربران، گوگل تمرکز زیادی بر روی شفافیت در درخواست پرمیشن‌ها گذاشته است. اپلیکیشن‌ها حاال باید دقیقا ً توضیح دهند که چرا به پرمیشن خاصی نیاز دارند. این ویژگی به کاربران این امکان را می‌دهد که درک بهتری از دلیل درخواست‌های پرمیشن‌ها داشته باشند و فقط مجوزهایی را تایید کنند که واقعا ً ضروری هستند. این پیشرفت به ویژه برای پرمیشن‌های حساس مانند دسترسی به دوربین، میکروفون، و موقعیت مکانی اهمیت زیادی دارد.
+### Access to Media Data
 
-### پرمیشن‌های خاص برای دسترسی به داده‌های حساس
+Android 10 and 11 enable users to control access to media data, such as photos and videos, separately. As a result, applications can access particular media data rather than all files stored on the device. This change allows users to protect their personal information and grant access only to applications that genuinely require the data.
 
-اندروید 11 و نسخه‌های بعدی، به‌ویژه برای دسترسی به داده‌های حساس مانند پیام‌ها، تماس‌ها و رسانه‌ها، پرمیشن‌های خاص معرفی کرده‌اند. این تغییرات موجب می‌شوند که اپلیکیشن‌ها تنها زمانی که نیاز به این داده‌ها دارند، از کاربر مجوز دریافت کنند و دسترسی به این منابع حساس برای اپلیکیشن‌ها محدودتر از قبل شود. برای
+### Least-Privilege Permissions and Essential Requests
 
-مثال، برای دسترسی به داده‌های تماس و پیام‌ها، باید پرمیشن‌های خاصی درخواست شوند که این مسئله به کاهش احتمال سوءاستفاده از این داده‌ها کمک می‌کند.
+Google has attempted to limit excessive and unnecessary permissions that may be commonly requested by many applications. This approach, referred to as least-privilege permission management, recommends that developers request only permissions that are genuinely necessary for application functionality. It helps provide users with a considerably less intrusive and more secure application experience.
 
-### دسترسی به داده‌های رسانه‌ای
+### Improved Access Management for System Settings
 
-اندروید 10 و 11 به کاربران این امکان را می‌دهند که دسترسی به داده‌های رسانه‌ای (مانند عکس‌ها و ویدیو‌ها) را به‌طور جداگانه کنترل کنند. این ویژگی باعث می‌شود که اپلیکیشن‌ها تنها به داده‌های رسانه‌ای خاصی دسترسی داشته باشند و نه به تمامی فایل‌های ذخیره‌شده در حافظه دستگاه. این تغییر به کاربران اجازه می‌دهد تا از اطلاعات شخصی خود محافظت کنند و تنها به اپلیکیشن‌هایی که نیاز واقعی به داده‌ها دارند، مجوز دسترسی بدهند.
-
-### پرمیشن‌های حداقل دسترسی و درخواست‌های ضروری
-
-گوگل تلاش کرده است تا پرمیشن‌های اضافی و غیرضروری که ممکن است به‌طور معمول در بسیاری از اپلیکیشن‌ها درخواست شوند را محدود کند. این رویکرد جدید که به آن پرمیشن‌های حداقل دسترسی گفته می‌شود، به توسعه‌دهندگان توصیه می‌کند تنها آن دسته از پرمیشن‌ها را درخواست کنند که واقعا ً برای عملکرد اپلیکیشن ضروری هستند. این تغییر کمک می‌کند تا کاربران تجرب‌های بهمراتب کمتر آزاردهنده و امنتر از اپلیکیشن‌ها داشته باشند.
-
-### مدیریت بهتر دسترسی به تنظیمات سیستم
-
-در نسخه‌های اخیر اندروید، دسترسی به تنظیمات سیستم برای اپلیکیشن‌ها محدودتر شده است. به‌ویژه از اندروید ، 11 اپلیکیشن‌ها برای دسترسی به تنظیمات سیستمی مانند تنظیمات باتری یا تنظیمات نوتیفیکیشن‌ها باید مجوز خاصی دریافت کنند. این محدودیت‌ها به جلوگیری از سوءاستفاده از دسترسی‌های سطح بالا و حفظ امنیت دستگاه کمک می‌کنند.
-
+In recent Android versions, applications' access to system settings has become more restricted. In particular, starting with Android 11, applications require specific authorization to access system settings such as battery or notification settings. These restrictions help prevent abuse of elevated access and preserve device security.

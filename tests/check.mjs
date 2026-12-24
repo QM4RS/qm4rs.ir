@@ -17,13 +17,19 @@ for(const file of html){
 assert.deepEqual(broken,[]);
 const posts=walk('src/content/blog').filter(file=>/\.mdx?$/.test(file));
 for(const mdFile of posts){const md=fs.readFileSync(mdFile,'utf8'); if(/^draft:\s*true/m.test(md))continue; const slug=path.relative('src/content/blog',mdFile).replace(/\.mdx?$/,''); const file=path.join(root,'blog',slug,'index.html'); assert.ok(fs.existsSync(file),file); if(/^lang:\s*["']?fa/m.test(md))assert.ok(fs.readFileSync(file,'utf8').includes('dir="rtl"'));}
-const expectedArticles={'maxvpn-malware-report':9,'android-permission-levels':15,'google-play-protect-scanning':4};
-for(const [slug,figures] of Object.entries(expectedArticles)){
+const expectedArticles={'maxvpn-malware-report':{figures:9,headings:20,blocks:10,rows:0},'android-permission-levels':{figures:15,headings:63,blocks:0,rows:26},'google-play-protect-scanning':{figures:4,headings:15,blocks:0,rows:0}};
+for(const [slug,{figures,headings,blocks,rows}] of Object.entries(expectedArticles)){
  const md=fs.readFileSync(path.join('src/content/blog',slug+'.md'),'utf8');
  const file=path.join(root,'blog',slug,'index.html');
  const rendered=fs.readFileSync(file,'utf8');
  assert.equal((rendered.match(/<img /g)||[]).length,figures,slug+' missing figures');
  assert.ok(!md.includes('�'),slug+' has broken extracted glyphs');
+ assert.match(md,/^lang: "en"$/m,slug+' must use English metadata');
+ assert.ok(!/[\u0600-\u06ff]/u.test(md),slug+' contains untranslated Persian text');
+ assert.ok(rendered.includes('lang="en" dir="ltr"'),slug+' must render LTR');
+ assert.equal((md.match(/^#{2,3} /gm)||[]).length,headings,slug+' lost headings');
+ assert.equal((md.match(/^```/gm)||[]).length/2,blocks,slug+' lost code blocks');
+ assert.equal((md.match(/^\|/gm)||[]).length,rows,slug+' lost table rows');
  if(slug==='android-permission-levels') continue;
  const pdf=path.join(root,'articles',slug,'original.pdf');
  assert.ok(fs.readFileSync(pdf).subarray(0,5).toString()==='%PDF-',slug+' missing original PDF');
@@ -33,4 +39,4 @@ assert.ok(!fs.existsSync('linkedin-publications.json'),'Feed post archive must n
 assert.ok(!fs.existsSync(path.join(root,'blog','career-direction','index.html')),'Feed posts must not be published');
 assert.ok(fs.existsSync(path.join(root,'pagefind/pagefind.js')));
 assert.ok(fs.existsSync(path.join(root,'rss.xml')));
-console.log('Verified '+html.length+' HTML pages, '+posts.length+' Markdown article files, local links, RTL, RSS and search index.');
+console.log('Verified '+html.length+' HTML pages, '+posts.length+' Markdown article files, local links, English translation structure, LTR, figures, RSS and search index.');

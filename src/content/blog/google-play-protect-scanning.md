@@ -1,173 +1,157 @@
 ---
-title: "آسیب‌پذیری در روند اسکن امنیتی Google Play Protect"
-description: "مقاله پژوهشی درباره سازوکار احتمالی اسکن APK و یک نقص مشاهده‌شده در روند بررسی امنیتی در زمان نگارش."
+title: "A Vulnerability in the Google Play Protect Security Scanning Process"
+description: "A research article examining the presumed APK scanning mechanism and a security flaw observed at the time of writing."
 date: "2025-05-14"
 tags: ["Android security", "Play Protect", "Research"]
-lang: "fa"
+lang: "en"
 kind: "Full article"
 source: "https://t.me/aioooir"
 pdf: "articles/google-play-protect-scanning/original.pdf"
 ---
 
-**نویسنده: مهدی کارزاری** · تاریخ نگارش: ۲۴ اردیبهشت ۱۴۰۴ · نسخه اصلی: 12 صفحه.
+**Author: Mahdi Karzari** · Date of writing: May 14, 2025 (24 Ordibehesht 1404) · Original document: 12 pages.
 
-**راهبر تحقیقات:** میلاد کهساری‌الهادی · **نسخه سند:** v1.0.0 · **ناشر:** Ai000 Cybernetics QLab.
+**Research supervisor:** Milad Kahsari-Alhadi · **Document version:** v1.0.0 · **Publisher:** Ai000 Cybernetics QLab.
 
-> این نسخه، تبدیل مقاله منتشرشده به قالب وب است. متن و شکل‌ها از سند مبنا استخراج شده‌اند؛ شماره صفحه و سرصفحه‌های تکراری حذف شده‌اند. برای تطبیق دقیق متن، جدول‌ها و شکل‌ها، نسخه اصلی PDF در دسترس است. ارزیابی‌ها و ادعاهای مقاله مربوط به زمان نگارش هستند.
+> This is the English translation of the published article adapted for the web. The text and figures are derived from the source document; repeated page numbers and headers have been omitted. The original Persian PDF is available for exact comparison of the text, tables, and figures. The assessments and claims reflect the time of writing.
 
-![تصویر روی جلد مقاله](../../assets/articles/google-play-protect-scanning/page-01-figure-01.webp)
+![Original article cover illustration](../../assets/articles/google-play-protect-scanning/page-01-figure-01.webp)
 
-## خلاصه
+## Abstract
 
-در این مقاله، به بررسی یکی از آسیب‌پذیری‌های موجود در Google Play Protect می‌پردازیم که می‌تواند روند شناسایی بدافزار در فایل‌های APK را دچار اختلال کند. این نقیصه احتمال دارد باعث شود یک فایل آلوده، بدون هیچ گونه بررسی عمیق یا اسکن دقیق، به عنوان فایل سالم تشخیص داده شده و به‌راحتی روی دستگاه قربانی نصب شود. هدف اصلی نویسنده از ارائه این مقاله، آگاه‌سازی جامعه توسعه‌دهندگان اندروید و تیم‌های امنیتی در زمینه کشف و رفع چنین ضعفهایی است تا از بروز حملات احتمالی جلوگیری شود.
+This article examines a vulnerability in Google Play Protect that may disrupt the detection of malware in APK files. The flaw could cause an infected file to be classified as benign without in-depth examination or thorough scanning, allowing it to be installed readily on a victim's device. The author's principal objective in presenting this article is to raise awareness among Android developers and security teams about identifying and addressing such weaknesses, helping prevent potential attacks.
 
-Abstract
+## Problem Description
 
-## تشریح مسئله
+Google Play Protect, one of the primary security mechanisms of the Android operating system, is responsible for protecting users' devices against malicious applications. By scanning APK files and analyzing application behavior, the system attempts to identify and block security threats.
 
-Google Play Protect به عنوان یکی از اصلی‌ترین مکانیسم‌های امنیتی سیستم‌عامل اندروید، وظیفه دارد تا از دستگاه‌های کاربران در برابر برنامه‌های مخرب محافظت کند. این سیستم با استفاده از روش‌های اسکن فایل‌های APK و تحلیل رفتار برنامه‌ها، تلاش می‌کند تهدیدات امنیتی را شناسایی و مسدود کند.
+However, a notable issue in this mechanism is the presence of a specific vulnerability that can lead to incorrect classification of malicious files. This issue arises when detection algorithms fail for technical or logical reasons instead of performing accurate analysis. For example, minor changes to the structure of an APK file or the use of obfuscation techniques may cause Google Play Protect to classify a malicious file as benign.
 
-با این حال، یکی از مشکلات قابل توجه در این مکانیسم، وجود یک آسیب‌پذیری خاص است که می‌تواند منجر به شناسایی نادرست فایل‌های مخرب شود. این مشکل زمانی رخ می‌دهد که الگوریتم‌های شناسایی، به جای تحلیل دقیق، به دلیل فنی یا منطقی دچار اختلال شوند. به عنوان مثال، تغییرات جزئی در ساختار فایل APK یا استفاده از تکنیک‌های مبهم‌سازی (Obfuscation) ممکن است باعث شوند تا Google Play Protect فایل مخرب را به عنوان یک فایل سالم تشخیص دهد.
+This vulnerability could allow attackers to introduce malware capable of bypassing security mechanisms onto a victim's device without detection. Consequently, users become vulnerable to security threats such as the theft of sensitive data, espionage, and remote control. The purpose of describing this problem is to emphasize the importance of identifying and remediating this type of weakness and providing effective solutions to improve the security of Android devices.
 
-این آسیب‌پذیری می‌تواند به مهاجمان اجازه دهد تا بدافزارهایی را که قادر به دور زدن مکانیزم‌های امنیتی هستند، بدون شناسایی وارد دستگاه قربانی کنند. در نتیجه، کاربران در برابر تهدیدات امنیتی از جمله سرقت داده‌های حساس، جاسوسی، یا کنترل از راه دور آسیب‌پذیر می‌شوند. هدف از تشریح این مسئله، تأکید بر اهمیت شناسایی و رفع این نوع ضعف‌ها و ارائه راه‌حل‌های موثر برای بهبود امنیت دستگاه‌های اندرویدی است.
+## Google Play Security Protection
 
-Problem Description
+To understand how the disruption occurs, we must first examine the mechanism used by Google Play Protect to detect malware. Because this system is not part of the Android Open Source Project (AOSP) and is one of Google's proprietary products, it is not open source and its operation is not entirely transparent. The following description is therefore based on empirical analysis and observations.
 
-## سپر امنیتی Google Play
+### Presumed Google Play Protect Detection Workflow
 
-برای درک بهتر چگونگی رخ دادن این اختلال، ابتدا باید سازوکار سپر امنیتی گوگل پلی در تشخیص بدافزار‌ها بررسی شود. از آنجایی که این سیستم بخشی از 2AOSP نیست و جزو محصولات اختصاصی گوگل به حساب می‌آید، منبع‌باز 3 نبوده و عملکرد آن کاملاً شفاف نیست. بنابراین، توضیحات زیر براساس تحلیل‌های تجربی و مشاهدات میدانی ارائه شده است.
+To understand the issue of malware misclassification by Google Play Protect more precisely, we need to examine the structure and operational stages of this security system. This section describes the workings of Google Play Protect in detail and presents its constituent stages from a technical perspective.
 
-### سازوکار (احتمالی) سپر امنیتی Google Play
+### Initial Application File Hash Check
 
-برای درک دقیق‌تر مشکل شناسایی نادرست بدافزار‌ها توسط، Google Play Protect باید ساختار و مراحل عملکرد این سیستم امنیتی را بررسی کنیم. در این بخش، نحوه کارکرد سپر امنیتی گوگل پلی به تفصیل شرح داده شده و مراحل آن با جزئیات فنی ارائه می‌شود.
+The first step in the operation of Google Play Protect is to compare the hash of the APK file against a database containing hashes of known malware. Because this approach is fast and inexpensive, it constitutes the system's first line of defense. The process consists of the following stages:
 
-### بررسی اولیه هش فایل برنامه
+1. **Extraction of the file hash:**
+   - The system first computes the APK file hash using an algorithm such as SHA-256.
 
-اولین گام در عملکرد، Google Play Protect مقایسه هش فایل APK با پایگاه داده هش‌های بدافزار‌های شناخته‌شده است. این روش به دلیل سرعت بال و کم‌هزینه بودن، اولین لایه دفاعی این سیستم است و مراحل آن به صورت زیر است:
+2. **Comparison against the blocklist:**
+   - The resulting hash is compared against a database of known malicious hashes.
 
-1. استخراج هش فایل:
+3. **Response:**
+   - If a match is found, the file is immediately blocked as malware.
+   - If no match is found, the process proceeds to the next stage.
 
-- سیستم ابتدا با استفاده از الگوریتمهایی مانند، SHA-256 هش فایل APK را استخراج می‌کند.
+*Original document terminology: Google Play Protect; Android Open Source Project; open source.*
 
-2. مقایسه با بلکلیست:
+### Checking the Package Name Against the Blocklist
 
-- هش استخراج‌شده با پایگاه داده هش‌های مخرب شناخته‌شده مقایسه می‌شود.
+At this stage, the package name of the APK file is examined. A package name serves as a unique identifier for each application and can be useful for identifying known malware. The check proceeds as follows:
 
-3. واکنش:
+- **Blocklist matching:**
+  - If the package name appears on the blocklist, installation is blocked and a warning is issued. Otherwise, the next stage begins.
+- **Response to package-renaming attacks:**
+  - If the package name has been changed, the file undergoes deeper analysis.
 
-- در صورت تطابق:فایل بلافاصله به عنوان بدافزار مسدود می‌شود.
-- در صورت عدم تطابق:فرآیند به مرحله بعدی منتقل می‌شود.
+### Checking the Application Signing Public Key
 
-*یادداشت‌های سند: Google Play Protect؛ Android Open-Source Project؛ Open-Source.*
+This stage verifies the validity of the APK file's digital signature. Digital signatures help Google establish whether an application has been published by a trusted developer. The check consists of the following stages:
 
-### بررسی نام پکیج در لیست سیاه
+1. **Signature verification and comparison against allowlists or blocklists:**
+   - Allowlisted signature: the application is likely to be trusted, and simpler checks are performed.
+   - Blocklisted signature: the application is blocked immediately.
+   - Unknown signature: Google recommends that the user scan the application before installation.
 
-در این مرحله، نام بسته فایل APK بررسی می‌شود. نام بسته به‌عنوان یک شناسه منحصربه‌فرد برای هر برنامه استفاده می‌شود و می‌تواند در شناسایی بدافزار‌های شناخته‌شده مؤثر باشد. این بررسی به صورت زیر است:
+2. **Final decision:**
+   - If the signature is accepted, the AndroidManifest.xml file is examined.
 
-- تطابق با لیست سیاه:
-- اگر نام بسته در لیست سیاه باشد، نصب مسدود شده و هشدار آن صادر می‌شود. در غیر این صورت، مرحله بعد آغاز می‌شود.
+*Original document terminology: package name; blacklist; public key signature.*
 
-- پاسخ به حملات تغییر نام:
-- در صورتی که نام پکیج تغییر کرده باشد، تحلیل عمیق‌تری روی فایل انجام می‌شود.
-### بررسی کلید عمومی امضای برنامه
+### Analysis of AndroidManifest.xml
 
-این مرحله به منظور تأیید اعتبار امضای دیجیتال فایل APK انجام می‌شود. امضای دیجیتال به گوگل کمک می‌کند تا مطمئن شود برنامه توسط یک توسعه‌دهنده معتبر منتشر شده است. مراحل این بررسی به صورت زیر است:
+At this stage, Google Play Protect examines the AndroidManifest.xml file to evaluate the application's permissions, services, and attributes. This file contains essential information concerning application behavior. The following elements are examined:
 
-1. بررسی امضا و تطابق آن با لیست سفید یا سیاه:
+- **Sensitive permissions:**
+  - Permissions such as access to SMS messages, calls, the camera, or user data are checked.
+  - If high-risk permissions are observed, a warning is issued.
+- **Services and activities:**
+  - The behavior of potentially dangerous services and activities is analyzed.
+- **Compatibility with older Android versions:**
+  - The target SDK level is checked for alignment with security best practices.
 
-- امضا در لیست سفید:برنامه به احتمال زیاد معتبر است و بررسی‌های ساده‌تری انجام می‌شود.
-- امضا در لیست سیاه:برنامه فوراً مسدود می‌شود.
-- امضای ناشناخته:اگر امضا ناشناخته باشد، گوگل به کاربر پیشنهاد می‌دهد برنامه را پیش از نصب اسکن کند.
+### In-Depth Scanning (If Necessary)
 
-2. تصمیم نهایی:
+If suspicious behavior is detected during the preceding stages, Google Play Protect performs a deeper scan. This stage requires comprehensive analysis of the APK file and consists of the following steps:
 
-- در صورت تأیید امضا، فایل AndroidManifest.xml بررسی می‌شود.
+1. **Static analysis:**
+   - Decompiling the APK and examining the structure of its DEX files to identify classes and methods that may contain dangerous code.
 
-*یادداشت‌های سند: Package Name؛ Black List؛ Public Key Signature.*
+2. **Component behavior analysis:**
+   - Evaluating activities, services, and broadcast receivers to identify suspicious behavior.
 
-### تحلیل فایل AndroidManifest.xml
+3. **Malware pattern detection:**
+   - Comparing code against known malware signatures.
 
-در این مرحله Google Play Protect، فایل AndroidManifest.xml را بررسی می‌کند تا مجوز‌ها، سرویس‌ها، و ویژگی‌های اپلیکیشن را ارزیابی کند. این فایل حاوی اطلاعات حیاتی در مورد رفتار اپلیکیشن است. موارد مورد بررسی در این مرحله به شرح زیر هستند:
+*Original document terminology: static analysis.*
 
-- مجوز‌های حساس:
-- بررسی مجوزهایی مانند دسترسی به پیامک، تماس، دوربین، یا داده‌های کاربر.
-- اگر مجوز‌های پرریسک مشاهده شود، هشدار داده می‌شود.
-- سرویس‌ها و فعالیت‌ها:
-- تحلیل رفتار سرویس‌ها و فعالیتهایی که ممکن است به صورت بالقوه خطرناک باشند.
-- سازگاری با نسخه‌های قدیمی اندروید:
-- بررسی سطح SDK هدف (Target SDK) و تطبیق آن با بهترین استاندارد‌های امنیتی.
-### اسکن عمیق (در صورت لزوم)
+![Figure 1. Dialog displayed by Google Play Protect after identifying a malicious application](../../assets/articles/google-play-protect-scanning/page-08-figure-01.webp)
 
-در صورتی که رفتار‌های مشکوک در مراحل قبلی شناسایی شود Google Play Protect، یک اسکن عمیق‌تر را اجرا می‌کند. این مرحله نیازمند تحلیل جامع فایل APK است و مراحل آن به صورت زیر خواهد بود:
+*Figure 1. Dialog displayed by Google Play Protect after identifying a malicious application.*
 
-1. تحلیل ایستا:1
+## Potential Weaknesses in the Security Protection Mechanism
 
-- دیکامپایل فایل APK و بررسی ساختار فایل‌های DEX به منظور شناسایی کلاس‌ها و متدهایی که ممکن است حاوی کد‌های خطرناک باشند.
+Potential weaknesses in Google's security protection mechanism include, but are not limited to, the points listed below. Further investigations may reveal additional issues with this service.
 
-2. بررسی رفتار اجزا:
+1. **Inability to detect obfuscation techniques:**
+   - Many malicious applications employ advanced code obfuscation methods that make static analysis difficult.
 
-- ارزیابی Activity ها Service، ها، و Broadcast Receiver ها برای شناسایی هرگونه رفتار مشکوک.
+2. **Excessive reliance on databases:**
+   - New and previously unknown applications may evade detection.
 
-3. تشخیص الگو‌های بدافزاری:
+3. **Limitations of dynamic analysis:**
+   - Because this type of analysis is costly, it is performed on a limited basis.
 
-- تطبیق کد‌ها با امضا‌های شناخته‌شده بدافزار‌ها.
+## Examining the Observed Method of Disrupting Application Scanning
 
-Static Analysis
+APK files are ZIP archives with a different file format designation and should therefore be considered in terms of their ZIP structure. A closer examination of the stages that Google Play Protect performs to analyze the behavior of an APK file makes it clear that extracting the APK contents is a prerequisite for beginning the examination. The article argues that if Google Play Protect cannot extract the APK contents for any reason, or crashes during the process, a malicious APK may be treated as benign.
 
-![تصویر:1 پنجره نمایش داده شده توسط Google Play Protect به علت شناسایی برنامه مخرب](../../assets/articles/google-play-protect-scanning/page-08-figure-01.webp)
+### Central Directory Headers in the ZIP File Format
 
-*تصویر:1 پنجره نمایش داده شده توسط Google Play Protect به علت شناسایی برنامه مخرب*
+Central directory headers (CEN headers) in ZIP archives form part of the file structure that stores centralized information about all files and directories within the archive. They are located near the end of the ZIP file and contain metadata such as filenames, original and compressed sizes, compression algorithms, file creation dates and times, access flags, and the locations of files in the compressed data section. ZIP readers use these headers to list archive contents quickly and extract specific files without rereading the entire archive.
 
-## نقاط ضعف احتمالی در سازوکار سپر امنیتی
+![Figure 2. Layout of CEN header fields in a ZIP file](../../assets/articles/google-play-protect-scanning/page-09-figure-01.webp)
 
-نقاط ضعف در سازوکار سپر امنیتی گوگل به صورت خلاصه شامل موارد زیر می‌شود اما با این حال فقط محدود به این موارد نیست، در بررسی‌های بعدی ممکن است به مسائل بیشتری درباره این سرویس برسیم.
+*Figure 2. Layout of CEN header fields in a ZIP file.*
 
-1. عدم توانایی در تشخیص تکنیک‌های مبهم‌سازی:
+### Modification of the Bit Flag Field
 
-- بسیاری از بدافزار‌ها از روش‌های پیشرفته مبهم‌سازی کد استفاده می‌کنند که تحلیل ایستا را دشوار می‌سازد.
+The bit flag field in ZIP CEN headers is a two-byte field in which each bit represents a particular attribute or setting associated with the file or the compression process. It provides information about how the compressed data should be processed and helps ZIP extraction tools behave correctly when extracting files.
 
-2. اتکای بیش از حد به پایگاه‌های داده:
+To analyze the bit flag, its two-byte value is represented as 16 bits and examined from the least significant bit. The first bit from the right indicates whether the file is encrypted. A value of 0 indicates that the file is not encrypted, whereas a value of 1 indicates that it is encrypted, regardless of the encryption method.
 
-- برنامه‌های جدید و ناشناخته ممکن است از شناسایی فرار کنند.
+Since an APK is also a ZIP file, the bit flag of its entries can be changed to indicate that their contents are encrypted. When this modification is reflected in the CEN headers of the files, including AndroidManifest.xml, ZIP extraction tools report that the file is encrypted when attempting to extract the APK contents, even though no actual encryption has been applied to those files.
 
-3. محدودیت در تحلیل پویا:
+![Figure 3. WinRAR identifies all files in the APK as encrypted](../../assets/articles/google-play-protect-scanning/page-10-figure-01.webp)
 
-- به دلیل هزینه بالی این نوع تحلیل، اجرای آن به صورت محدود انجام می‌شود.
-## بررسی راهکار موجود برای ایجاد اختلال در پروسه اسکن برنامه
+*Figure 3. WinRAR identifies all files in the APK as encrypted.*
 
-از آنجایی که فایل‌های APK در واقع فایل ZIP هستند و تنها فرمت متفاوتی دارند، باید به آن‌ها به مانند فایل ZIP نگاه کرد. اگر دقیق‌تر به مراحلی که سپر امنیتی گوگل پلی برای تجزیه و تحلیل رفتار یک فایل APK انجام می‌دهد نگاه کنیم، بدیهی است که شرط لازم برای شروع بررسی، این است که محتویات فایل APK استخراج شود. اگر سپر امنیتی گوگل پلی به هر دلیلی نتواند محتویات فایل APK را استخراج کند یا به عبارت دیگر در حین این فرایند کرش کند، فایل APK مخرب به عنوان یک فایل سالم تلقی خواهد شد.
+### APK Scanning by Google Play Protect After the Modification
 
-### هدر‌های CEN در فایل فرمت ZIP
+When the APK is installed on an Android device after the CEN headers have been edited and the file has been re-signed, the observed behavior is that Google Play Protect does not display a warning indicating that the file is dangerous, and the file is installed without issue. At the time of writing, this behavior had been tested on Android versions up to Android 15.
 
-هدر‌های ) CEN (Central Directory Headers در فایل‌های فشرده با فرمت ZIP بخشی از ساختار فایل هستند که اطلاعات مرکزی درباره تمامی فایل‌ها و پوشه‌های داخل آرشیو را ذخیره می‌کنند. این هدر‌ها در انت‌های فایل ZIP قرار دارند و شامل متادیتاهایی مانند نام فایل، اندازه اصلی و فشردهشده، الگوریتم فشرده‌سازی، تاریخ و زمان ایجاد فایل، پرچم‌های دسترسی و مکان فایل در بخش داده‌های فشرده هستند. با استفاده از این هدر‌ها، برنامه‌های بازکننده ZIP می‌توانند بدون نیاز به بازخوانی کل فایل، به سرعت محتوای آرشیو را فهرست کرده و فایل‌های خاص را استخراج کنند.
+## Conclusion
 
-![تصویر:2 ساختار فیلد‌های هدر CEN در یک فایل ZIP](../../assets/articles/google-play-protect-scanning/page-09-figure-01.webp)
+By examining a potential security weakness in the Google Play Protect mechanism, this article has sought to highlight the importance of an accurate and comprehensive understanding of malware scanning and detection. As discussed, disruption of this system may cause malicious applications to be misclassified as benign software and create conditions for serious attacks. Raising awareness among security teams, Android developers, and the cybersecurity research community has therefore been one of the central objectives of this article. Alongside the discussion of disruption of the malware detection process, the article emphasizes that the disclosure of such information is not intended to facilitate abuse or undermine users' security.
 
-*تصویر:2 ساختار فیلد‌های هدر CEN در یک فایل ZIP*
+Rather, the main objective is to increase awareness and thereby strengthen security infrastructure.
 
-### اعمال تغییرات روی فیلد Bit flag
-
-فیلد bit flag در هدر‌های CEN فایل، ZIP یک فیلد 2 بایتی است که هر بیت آن نمایانگر یک ویژگی یا تنظیم خاص مربوط به فایل یا فرآیند فشرده‌سازی است. این فیلد اطلاعاتی را درباره نحوه پردازش داده‌های فشرده ارائه می‌دهد و به ابزار‌های ا کسترکتکننده ZIP کمک می‌کند تا رفتار صحیحی در زمان استخراج فایل داشته باشند.
-
-برای تجزیه و تحلیل bit flag باید مقدار 2 بایتی این فیلد را به صورت 16 بیت درآورده و سپس از سمت راست به چپ (از سمت بی ارزش ترین بیت) شروع به بررسی شود. اولین بیت از سمت راست نشان می‌دهد که آیا فایل رمزنگاری شده است یا خیر. اگر مقدار این بیت برابر 0 باشد یعنی فایل رمزنگاری نشده است و اگر مقدار اولین بیت برابر 1 باشد (فارغ از آنکه نحوه رمزنگاری به چه صورت است) یعنی فایل رمزنگاری شده است.
-
-از آنجایی که فایل APK نیز یک فایل ZIP است، می‌توان bit flag تمام اجزای آن را به گونه ای تغییر داد که گویا محتوی فایل‌ها رمزنگاری شده است. با اعمال این تغییر روی هدر‌های CEN برای تمام فایل‌ها (از جمله )AndroidManifest.xml وقتی از ابزار‌های استخراج فایل ZIP برای استخراج محتویات فایل APK استفاده کنیم، پیغامی مبنی بر "فایل رمزنگاری شده است" نمایش داده خواهد شد. هرچند که در حقیقت هیچ رمزنگاری روی فایل‌ها صورت نگرفته است.
-
-![تصویر WinRAR:3 تمام فایل‌های موجود در APK را رمزنگاری شده تشخیص داده است](../../assets/articles/google-play-protect-scanning/page-10-figure-01.webp)
-
-*تصویر WinRAR:3 تمام فایل‌های موجود در APK را رمزنگاری شده تشخیص داده است*
-
-### اسکن فایل APK توسط Google Play Protect پس از اعمال تغییرات
-
-وقتی پس از ویرایش هدر‌های CEN و امضای مجدد فایل APK اقدام به نصب آن روی دستگاه اندرویدی میکنیم (در زمان نگارش این مقاله تا اندروید 15 تست شده است) سپر امنیتی گوگل پلی هیچ هشداری مبنی بر خطرناک بودن فایل نمایش نداده و فایل بدون هیچ مشکلی روی دستگاه نصب می‌شود.
-
-## نتیجه‌گیری
-
-در این مقاله، سعی کردیم با پرداختن به یک نقص امنیتی احتمالی در سازوکار، Google Play Protect اهمیت شناخت دقیق و عمیق از روند اسکن و شناسایی بدافزار را برجسته کنیم. همانطور که اشاره شد، هر نوع اختلال در این سیستم می‌تواند منجر به تشخیص نادرست اپلیکیشن‌های مخرب به‌عنوان نرم‌افزار سالم شده و زمینه حملات جدی را فراهم آورد. ازاینرو، آگاهیبخشی به تیم‌های امنیتی، توسعه‌دهندگان اندروید و جامعهی پژوهشگران حوزهی امنیت سایبری، از اصلی‌ترین اهداف این نوشتار بوده است. در کنار مباحث مطرحشده پیرامون نحوهی ایجاد اختلال در فرآیند تشخیص بدافزار، تأکید شد که افشای چنین اطلاعاتی برای سوءاستفاده و تضعیف امنیت کاربران نیست؛
-
-بلکه هدف اصلی، ارتقای سطح آگاهی و در نتیجه تقویت زیرساخت‌های امنیتی است.
-
-در پایان، باید یادآور شد که امنیت هیچگاه مفهومی ایستا نیست و با هر به‌روزرسانی یا پچ جدید، مهاجمان نیز روش‌های تاز‌های برای دور زدن سیستم‌های امنیتی ابداع می‌کنند. ازاینرو، انتظار میرود تیم گوگل پلی پروتکت و سایر شرکت‌های امنیتی، با تکیه بر گزارش‌های پژوهشگران، شکاف‌های احتمالی را هرچه سریعتر برطرف کنند تا کاربران اندروید از امنیت حدا کثری بهرهمند شوند. افزون بر آن، مسئولیتپذیری توسعه‌دهندگان در دریافت و اعمال به‌روزرسانی‌های امنیتی، نقشی انکارناپذیر در کاهش ریسک‌های ناشی از بدافزار‌ها خواهد داشت.
-
-Conclusions
-
+Finally, security should never be regarded as a static concept. With every new update or patch, attackers devise new methods for bypassing security systems. Google Play Protect's engineering team and other security companies are therefore expected to use researchers' reports to address potential gaps as promptly as possible and provide Android users with the highest possible level of security. Furthermore, developers' responsibility for obtaining and applying security updates plays an undeniable role in reducing malware-related risks.
