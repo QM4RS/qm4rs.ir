@@ -3,17 +3,17 @@
 const W=600;
 const node=(x,y,w,title,detail='',type='component',h=62)=>({x,y,w,h,title,detail,type});
 const edge=(d,label='',x=0,y=0)=>({d,label,x,y});
-const group=(x,y,w,h,label)=>({x,y,w,h,label});
+const group=(x,y,w,h,label,labelX=x+14,anchor='start')=>({x,y,w,h,label,labelX,anchor});
 const diagrams={
  'fridabox':{
   title:'FridaBox runtime architecture',caption:'The host manages imports and launch modes; instrumentation is an optional part of the private guest environment.',height:442,
   groups:[group(16,174,568,250,'Private virtual environment')],
-  nodes:[node(190,12,220,'Original APK','Unmodified source artifact','external'),node(165,98,270,'Host workspace','Import · metadata · launch mode'),node(165,207,270,'Bcore','Virtual package and runtime','core'),node(37,296,242,'Guest process','Guest class loader'),node(321,296,242,'Frida Gadget','Optional instrumentation','optional'),node(324,375,111,'Device agent','On-device','output',42),node(446,375,116,'Desktop','Controller','output',42)],
+  nodes:[node(190,12,220,'Original APK','Unmodified source artifact','external'),node(165,98,270,'Host workspace','Import · metadata · launch mode'),node(165,207,270,'Bcore','Virtual package and runtime','core'),node(37,296,242,'Guest process','Guest class loader'),node(321,296,242,'Frida Gadget','Optional instrumentation','optional'),node(324,375,111,'Local agent','On-device','output',42),node(446,375,116,'Desktop','Controller','output',42)],
   edges:[edge('M300 74V98'),edge('M300 160V207'),edge('M300 269V282H158V296'),edge('M300 269V282H442V296'),edge('M442 358V366H379.5V375'),edge('M442 358V366H504V375')]
  },
  'quizland':{
   title:'QuizLand system architecture',caption:'Conceptual application architecture based on the documented project structure; not a production infrastructure map.',height:445,
-  groups:[group(16,94,568,339,'PHP application & persistence')],
+  groups:[group(16,94,568,339,'PHP application & persistence',300,'middle')],
   nodes:[node(28,12,246,'Bale client','Messaging bot','external'),node(326,12,246,'Mini-app','HTML · CSS · JavaScript','external'),node(37,122,228,'Bot API adapter','Platform events'),node(335,122,228,'HTTP interface','Mini-app requests'),node(165,211,270,'Application services','Handlers · business logic','core'),node(29,296,166,'Game logic','Duels · questions','component',52),node(217,296,166,'User / social','Profiles · relations','component',52),node(405,296,166,'Background work','Scheduled tasks','component',52),node(205,367,190,'MariaDB','Persistent state','database',58)],
   edges:[edge('M151 74V122'),edge('M449 74V122'),edge('M151 184V196H300V211'),edge('M449 184V196H300V211'),edge('M300 273V283H112V296'),edge('M300 273V296'),edge('M300 283H488V296'),edge('M112 348V357H300V367'),edge('M300 348V367'),edge('M488 348V357H300V367')]
  },
@@ -24,7 +24,7 @@ const diagrams={
  },
  'python-apktool':{
   title:'Python wrapper & external toolchain',caption:'The wrapper coordinates operations; Android command-line tools perform package transformations.',height:288,
-  groups:[group(16,154,568,118,'Subprocess boundary')],
+  groups:[group(16,154,568,118,'Subprocess boundary',208,'middle')],
   nodes:[node(25,14,245,'Python caller','Local automation','external'),node(330,14,245,'Wrapper API','Operation coordination','core'),node(34,191,166,'apktool','Decode · rebuild'),node(217,191,166,'apksigner','Signing'),node(400,191,166,'zipalign','Alignment')],
   edges:[edge('M270 45H330'),edge('M452.5 76V126H117V191'),edge('M300 126V191'),edge('M452.5 126H483V191')]
  },
@@ -85,7 +85,7 @@ export function renderDiagram(id){
  const marker='architecture-arrow-'+id;
  const nodes=[...data.nodes,...(data.extra?[data.extra]:[])];
  const edges=[...data.edges,...(data.extraEdges||[])];
- const groupSvg=(data.groups||[]).map(g=>`<g class="architecture-boundary"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="14"/><text x="${g.x+14}" y="${g.y+20}">${esc(g.label)}</text></g>`).join('');
+ const groupSvg=(data.groups||[]).map(g=>`<g class="architecture-boundary"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="14"/><text x="${g.labelX}" y="${g.y+20}" text-anchor="${g.anchor}">${esc(g.label)}</text></g>`).join('');
  const edgeSvg=edges.map(e=>`<path class="architecture-edge" d="${e.d}" marker-end="url(#${marker})"/>${e.label?`<text class="architecture-edge-label" x="${e.x+10}" y="${e.y}" >${esc(e.label)}</text>`:''}`).join('');
  const notes=(data.notes||[]).map(n=>`<text class="architecture-note" x="${n.x}" y="${n.y}" text-anchor="${n.anchor||'start'}">${esc(n.text)}</text>`).join('');
  const description=data.caption+' Components: '+nodes.map(n=>n.title).join('; ')+'.';
