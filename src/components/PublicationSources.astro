@@ -1,0 +1,6 @@
+---
+const publications = [
+ {title:'تست نفوذ؛ هک، ولی قانونی', type:'Matrix, issue 9 · Persian', source:'https://www.linkedin.com/feed/update/urn:li:activity:7432731785924366336/'}
+];
+---
+<div>{publications.map(p=><a href={p.source} class="row-item"><div><h3 class="fa" lang="fa" dir="rtl">{p.title}</h3><p>{p.type}</p></div><small>Original source ↗</small></a>)}</div>

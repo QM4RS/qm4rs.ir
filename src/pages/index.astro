@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import EntryCard from '../components/EntryCard.astro';
 import Experience from '../components/Experience.astro';
+import PublicationSources from '../components/PublicationSources.astro';
 import {published,url} from '../utils/site';
 const projects=(await published('projects')).filter(x=>x.data.featured).slice(0,4);
 const research=await published('research');
@@ -12,5 +13,5 @@ const blog=(await published('blog')).slice(0,4);
 <section class="section"><div class="section-title"><h2>Selected projects</h2><a class="more" href={url('projects/')}>All projects →</a></div><div class="grid-cards">{projects.map(entry=><EntryCard entry={entry} section="projects"/>)}</div></section>
 <section class="section"><div class="section-title"><h2>Security research</h2><a class="more" href={url('research/')}>All research →</a></div>{research.map(entry=><EntryCard entry={entry} section="research" compact/>)}</section>
 <section class="section"><div class="section-title"><h2>Experience</h2><a class="more" href={url('resume/')}>Full resume →</a></div><Experience/></section>
-<section class="section"><div class="section-title"><h2>Recent writing</h2><a class="more" href={url('blog/')}>All writing →</a></div>{blog.map(entry=><EntryCard entry={entry} section="blog" compact/>)}</section>
+<section class="section"><div class="section-title"><h2>Writing &amp; publications</h2><a class="more" href={url('blog/')}>All writing →</a></div>{blog.length ? blog.map(entry=><EntryCard entry={entry} section="blog" compact/>) : <PublicationSources/>}</section>
 </Base>
